@@ -2,6 +2,12 @@
 
 ICOPY truyền văn bản, URL và ảnh giữa các thiết bị đã ghép nối trong cùng mạng LAN. Lõi xử lý dữ liệu và kết nối viết bằng Rust. Android dùng một lớp Kotlin cho menu Chia sẻ, clipboard và Wear OS.
 
+## Giao diện
+
+| Desktop (macOS / Windows / Linux) | Android |
+| :---: | :---: |
+| <img src="assets/screenshots/desktop.png" alt="ICOPY Desktop Web UI" width="600" /> | <img src="assets/screenshots/android.png" alt="ICOPY Android App" width="240" /> |
+
 | Nền tảng | Có trong mã nguồn hiện tại |
 |---|---|
 | macOS (Apple Silicon / Intel) | **Native Continuity Bridge**: đồng bộ clipboard 2 chiều với iPhone/iPad qua Apple Universal Clipboard (`NSPasteboard`, lọc mật khẩu nhạy cảm) + chuyển trang Safari Handoff (`osascript` đọc tab Safari & phát `NSUserActivity` sang iPhone/iPad, **không cần cài app trên iOS/iPadOS**). |
