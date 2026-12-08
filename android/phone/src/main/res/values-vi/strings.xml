@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Auto-generated from locales/*.json by scripts/sync-android-locales.py -->
+<resources>
+    <string name="android_auto_synced">Đã tự động đẩy clipboard</string>
+    <string name="android_cancel">Hủy</string>
+    <string name="android_cannot_read_image">Không đọc được ảnh</string>
+    <string name="android_choose_device">Chọn thiết bị</string>
+    <string name="android_close">Đóng</string>
+    <string name="android_confirm">Xác nhận</string>
+    <string name="android_copy">Sao chép</string>
+    <string name="android_copy_code">Sao chép mã</string>
+    <string name="android_done">Đã thực hiện</string>
+    <string name="android_image_too_large">Ảnh vượt quá 16 MiB</string>
+    <string name="android_lang_system">Theo hệ thống</string>
+    <string name="android_language">Ngôn ngữ</string>
+    <string name="android_need_content_uri">Cần URI ảnh do ứng dụng chia sẻ cung cấp</string>
+    <string name="android_no_content">Chưa có nội dung nhận</string>
+    <string name="android_no_paired_devices">Chưa có thiết bị đã ghép</string>
+    <string name="android_open_handoff">Mở trang Safari Handoff</string>
+    <string name="android_open_or_share">Mở URL / Chia sẻ ảnh</string>
+    <string name="android_other_device_code">Mã thiết bị bên kia</string>
+    <string name="android_other_device_sha256">SHA-256 hiển thị trên thiết bị bên kia</string>
+    <string name="android_pair_device">Ghép thiết bị</string>
+    <string name="android_pairing_code">Mã ghép nối</string>
+    <string name="android_received_handoff">Safari Handoff: %1$s</string>
+    <string name="android_received_image">Đã nhận ảnh</string>
+    <string name="android_revoke_device">Gỡ ghép nối</string>
+    <string name="android_send_clipboard">Gửi clipboard ngay</string>
+    <string name="android_sent">Đã gửi</string>
+    <string name="android_share_image">Chia sẻ ảnh</string>
+    <string name="android_unsupported_share">Nội dung chia sẻ chưa được hỗ trợ</string>
+    <string name="app_name">ICOPY</string>
+</resources>

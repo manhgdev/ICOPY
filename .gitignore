@@ -1,0 +1,55 @@
+# Rust build outputs
+/target/
+**/*.rs.bk
+
+# Compiled release artifacts / binaries
+/dist/
+*.exe
+*.dll
+*.so
+*.dylib
+*.apk
+*.aab
+*.ap_
+*.dex
+
+# Android / Gradle / Kotlin caches & build outputs
+android/.gradle/
+android/.kotlin/
+android/**/build/
+android/local.properties
+android/phone/src/main/jniLibs/
+*.jks
+*.keystore
+
+# Local backups & temporary files
+*.bk1
+*.bk2
+*.bk3
+*.bak
+*.tmp
+*.log
+
+# Local secrets & runtime credentials
+.env
+.env.*
+identity.json
+continuity_keys.json
+
+# Personal drafts
+BAI_DANG_FACEBOOK.md
+
+# Python cache
+__pycache__/
+*.py[cod]
+
+# OS & IDE / Editor files
+.DS_Store
+._*
+Thumbs.db
+Desktop.ini
+.idea/
+.vscode/
+*.iml
+*.swp
+*~

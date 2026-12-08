@@ -1,0 +1,9 @@
+[Desktop Entry]
+Type=Application
+Name=ICOPY
+Comment=Universal Clipboard & Safari Handoff
+Exec=icopy ui
+Icon=icopy
+Terminal=false
+Categories=Utility;Network;
+StartupNotify=false

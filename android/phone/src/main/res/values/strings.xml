@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Auto-generated from locales/*.json by scripts/sync-android-locales.py -->
+<resources>
+    <string name="android_auto_synced">Auto-synced clipboard</string>
+    <string name="android_cancel">Cancel</string>
+    <string name="android_cannot_read_image">Cannot read image</string>
+    <string name="android_choose_device">Choose device</string>
+    <string name="android_close">Close</string>
+    <string name="android_confirm">Confirm</string>
+    <string name="android_copy">Copy</string>
+    <string name="android_copy_code">Copy code</string>
+    <string name="android_done">Done</string>
+    <string name="android_image_too_large">Image exceeds 16 MiB</string>
+    <string name="android_lang_system">System default</string>
+    <string name="android_language">Language</string>
+    <string name="android_need_content_uri">Image must be shared via content URI</string>
+    <string name="android_no_content">No received content</string>
+    <string name="android_no_paired_devices">No paired devices</string>
+    <string name="android_open_handoff">Open Safari Handoff</string>
+    <string name="android_open_or_share">Open URL / Share image</string>
+    <string name="android_other_device_code">Other device pairing code</string>
+    <string name="android_other_device_sha256">SHA-256 shown on the other device</string>
+    <string name="android_pair_device">Pair device</string>
+    <string name="android_pairing_code">Pairing code</string>
+    <string name="android_received_handoff">Safari Handoff: %1$s</string>
+    <string name="android_received_image">Image received</string>
+    <string name="android_revoke_device">Revoke pairing</string>
+    <string name="android_send_clipboard">Send clipboard now</string>
+    <string name="android_sent">Sent</string>
+    <string name="android_share_image">Share image</string>
+    <string name="android_unsupported_share">Shared content is not supported</string>
+    <string name="app_name">ICOPY</string>
+</resources>

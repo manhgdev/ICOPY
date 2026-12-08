@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Auto-generated from locales/*.json by scripts/sync-android-locales.py -->
+<resources>
+    <string name="app_name">ICOPY</string>
+    <string name="watch_choose_device">Chọn thiết bị</string>
+    <string name="watch_forward">Chuyển tiếp</string>
+    <string name="watch_forward_failed">Nội dung hết hạn hoặc thiết bị đích mất kết nối</string>
+    <string name="watch_forwarded">Đã chuyển</string>
+    <string name="watch_forwarding">Đang chuyển</string>
+    <string name="watch_image">Ảnh</string>
+    <string name="watch_no_confirmation">Chưa có xác nhận. Có thể thử lại.</string>
+    <string name="watch_no_content">Chưa có nội dung</string>
+    <string name="watch_no_paired_devices">Chưa ghép thiết bị</string>
+    <string name="watch_phone_disconnected">Điện thoại mất kết nối</string>
+</resources>

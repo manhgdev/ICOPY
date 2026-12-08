@@ -1,0 +1,1248 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0%25' y1='0%25' x2='100%25' y2='100%25'%3E%3Cstop offset='0%25' stop-color='%232563EB'/%3E%3Cstop offset='100%25' stop-color='%2310B981'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect x='2' y='2' width='60' height='60' rx='16' fill='url(%23g)'/%3E%3Cg fill='none' stroke='%23fff' stroke-width='5' stroke-linecap='round' stroke-linejoin='round' transform='translate(11,11) scale(1.75)'%3E%3Cpath d='M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71'/%3E%3Cpath d='M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71'/%3E%3C/g%3E%3C/svg%3E" />
+<title>ICOPY — Copy ở đây. Dán ở kia.</title>
+<style>
+  :root {
+    --bg: #f6f9fc;
+    --card: rgba(255, 255, 255, 0.92);
+    --surface: #f1f5f9;
+    --border: rgba(15, 23, 42, 0.08);
+    --text: #0f172a;
+    --muted: #64748b;
+    --blue: #2563eb;
+    --blue-soft: #eff6ff;
+    --mint: #10b981;
+    --mint-soft: #ecfdf5;
+    --danger: #ef4444;
+    --shadow: 0 20px 50px rgba(15, 23, 42, 0.08), 0 4px 14px rgba(15, 23, 42, 0.04);
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    min-height: 100vh;
+    display: grid;
+    place-items: center;
+    padding: 24px 16px;
+    font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", Roboto, sans-serif;
+    color: var(--text);
+    background:
+      radial-gradient(640px 420px at 8% 8%, rgba(37, 99, 235, 0.13), transparent 65%),
+      radial-gradient(640px 420px at 92% 14%, rgba(16, 185, 129, 0.14), transparent 65%),
+      var(--bg);
+  }
+  .shell {
+    width: 100%;
+    max-width: 520px;
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 26px;
+    padding: clamp(20px, 3vw, 36px);
+    box-shadow: var(--shadow);
+    backdrop-filter: blur(18px);
+    transition: max-width .2s ease;
+  }
+  .content-grid {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 14px;
+    align-items: start;
+  }
+  .left-col, .right-col {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    min-width: 0;
+  }
+  .left-col .box, .right-col .box {
+    margin-bottom: 0;
+  }
+  /* Tablet: 640px - 1023px */
+  @media (min-width: 640px) {
+    .shell { max-width: 780px; }
+    .hero h1 { font-size: clamp(28px, 3.6vw, 34px); }
+    .hero .devices { font-size: 15px; }
+    .box { padding: 18px 20px; }
+    .box-content { font-size: 15px; }
+    .btn { padding: 11px 16px; font-size: 14px; }
+  }
+  /* PC / Desktop: >= 1024px — centered & fits cleanly in 1 viewport */
+  @media (min-width: 1024px) {
+    body {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px 20px;
+      width: 100vw;
+      height: 100vh;
+      overflow: hidden;
+    }
+    .shell {
+      width: min(1060px, calc(100vw - 40px));
+      max-width: 1060px;
+      max-height: calc(100vh - 32px);
+      padding: 20px 26px 16px;
+      border-radius: 26px;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      transform-origin: center center;
+    }
+    .topbar { margin-bottom: 8px; flex-shrink: 0; }
+    .hero { margin-bottom: 10px; flex-shrink: 0; }
+    .hero h1 { font-size: 28px; }
+    .hero .devices { font-size: 13.5px; margin-top: 3px; }
+    .status-pill { max-width: 520px; font-size: 13px; padding: 7px 16px; margin-bottom: 14px; flex-shrink: 0; }
+    .content-grid {
+      grid-template-columns: 1.02fr 1fr;
+      gap: 16px;
+      align-items: stretch;
+      flex: 1;
+      min-height: 0;
+    }
+    .left-col, .right-col { gap: 12px; min-height: 0; }
+    .right-col .box {
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+      min-height: 0;
+    }
+    .box { padding: 14px 16px; }
+    .box-actions { margin-top: 10px; }
+    #clipImg { max-height: 170px !important; }
+    .hist-list { flex: 1; min-height: 0; max-height: none; overflow-y: auto; }
+    .hist-text { font-size: 13.5px; }
+    .chips { margin: 12px 0 10px; flex-shrink: 0; }
+    .chip { font-size: 13px; padding: 6px 14px; }
+    .footer { font-size: 13px; padding-top: 10px; flex-shrink: 0; }
+  }
+  /* Small Phone: < 420px */
+  @media (max-width: 420px) {
+    body { padding: 10px; }
+    .shell { border-radius: 20px; padding: 16px 14px; }
+    .hero h1 { font-size: 22px; }
+    .box-actions { flex-direction: column; }
+  }
+  .topbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 18px;
+  }
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    font-weight: 800;
+    font-size: 22px;
+    letter-spacing: -0.5px;
+  }
+  .logo {
+    width: 48px;
+    height: 48px;
+    border-radius: 14px;
+    background: linear-gradient(135deg, var(--blue), var(--mint));
+    display: grid;
+    place-items: center;
+    color: #fff;
+    flex-shrink: 0;
+    box-shadow: 0 8px 20px rgba(37, 99, 235, 0.30);
+  }
+  .lang-switch {
+    display: inline-flex;
+    background: var(--surface);
+    padding: 3px;
+    border-radius: 999px;
+    border: 1px solid var(--border);
+  }
+  .lang-switch button {
+    border: 0;
+    background: transparent;
+    color: var(--muted);
+    font: inherit;
+    font-size: 12px;
+    font-weight: 600;
+    padding: 5px 11px;
+    border-radius: 999px;
+    cursor: pointer;
+    transition: all .15s;
+  }
+  .lang-switch button.active {
+    background: #fff;
+    color: var(--text);
+    box-shadow: 0 2px 6px rgba(15, 23, 42, 0.08);
+  }
+  .hero {
+    text-align: center;
+    margin-bottom: 18px;
+  }
+  .hero h1 {
+    margin: 0;
+    font-size: 26px;
+    font-weight: 800;
+    letter-spacing: -0.6px;
+    line-height: 1.2;
+  }
+  .hero .devices {
+    margin-top: 6px;
+    font-size: 14px;
+    font-weight: 500;
+    color: var(--muted);
+  }
+  .status-pill {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    padding: 9px 14px;
+    border-radius: 999px;
+    background: var(--mint-soft);
+    color: #065f46;
+    font-size: 13px;
+    font-weight: 600;
+    margin: 0 auto 18px;
+  }
+  .dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: var(--mint);
+    box-shadow: 0 0 0 4px rgba(16, 185, 129, 0.22);
+  }
+  .box {
+    background: #fff;
+    border: 1px solid var(--border);
+    border-radius: 18px;
+    padding: 14px 16px;
+    margin-bottom: 12px;
+    box-shadow: 0 2px 8px rgba(15, 23, 42, 0.03);
+  }
+  .box.handoff {
+    background: linear-gradient(135deg, #eff6ff, #ecfdf5);
+    border-color: rgba(37, 99, 235, 0.16);
+  }
+  .box-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--muted);
+    margin-bottom: 8px;
+  }
+  .box-content {
+    font-size: 14px;
+    line-height: 1.45;
+    color: var(--text);
+    word-break: break-word;
+    min-height: 22px;
+  }
+  .box-content.empty {
+    color: var(--muted);
+    font-size: 13px;
+  }
+  .box-actions {
+    display: flex;
+    gap: 8px;
+    margin-top: 12px;
+  }
+  .btn {
+    flex: 1;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 7px;
+    border: 0;
+    border-radius: 12px;
+    padding: 9px 14px;
+    font: inherit;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: transform .08s, opacity .15s;
+  }
+  .btn svg { flex-shrink: 0; }
+  .btn:active { transform: scale(0.98); }
+  .btn-primary {
+    background: linear-gradient(135deg, var(--blue), #1d4ed8);
+    color: #fff;
+    box-shadow: 0 4px 12px rgba(37, 99, 235, 0.24);
+  }
+  .btn-mint {
+    background: linear-gradient(135deg, var(--mint), #059669);
+    color: #fff;
+  }
+  .btn-soft {
+    background: var(--surface);
+    color: var(--text);
+  }
+  .btn-danger {
+    background: #fef2f2;
+    color: var(--danger);
+  }
+  .chips {
+    display: flex;
+    justify-content: center;
+    gap: 8px;
+    flex-wrap: wrap;
+    margin: 16px 0 14px;
+  }
+  .chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    padding: 8px 14px;
+    border-radius: 999px;
+    font-size: 13px;
+    font-weight: 600;
+    background: var(--blue-soft);
+    color: #1e3a8a;
+  }
+  .chip svg, .link-btn svg {
+    flex-shrink: 0;
+  }
+  .chip.mint {
+    background: var(--mint-soft);
+    color: #065f46;
+  }
+  .footer {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding-top: 12px;
+    border-top: 1px solid var(--border);
+    font-size: 12px;
+    color: var(--muted);
+  }
+  .link-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    border: 0;
+    background: none;
+    color: var(--blue);
+    font: inherit;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    padding: 5px 8px;
+    border-radius: 8px;
+  }
+  .link-btn:hover { background: var(--blue-soft); }
+
+  /* Settings Drawer / Modal */
+  .modal-bg {
+    position: fixed;
+    inset: 0;
+    background: rgba(15, 23, 42, 0.38);
+    backdrop-filter: blur(4px);
+    display: none;
+    place-items: center;
+    padding: 16px;
+    z-index: 20;
+  }
+  .modal-bg.open { display: grid; }
+  .modal {
+    width: 100%;
+    max-width: 460px;
+    max-height: 86vh;
+    overflow-y: auto;
+    background: #fff;
+    border-radius: 22px;
+    padding: 20px;
+    box-shadow: 0 24px 60px rgba(15, 23, 42, 0.22);
+  }
+  .modal-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 14px;
+  }
+  .modal-head h2 { margin: 0; font-size: 16px; }
+  .sec { margin-bottom: 16px; padding-bottom: 14px; border-bottom: 1px solid var(--border); }
+  .sec:last-child { border-bottom: 0; margin-bottom: 0; padding-bottom: 0; }
+  .sec-title { font-size: 12px; font-weight: 700; color: var(--muted); margin-bottom: 8px; text-transform: uppercase; letter-spacing: .4px; }
+  input, select {
+    width: 100%;
+    padding: 9px 11px;
+    border-radius: 10px;
+    border: 1px solid var(--border);
+    background: var(--surface);
+    font: inherit;
+    font-size: 13px;
+    margin-bottom: 8px;
+    outline: none;
+  }
+  input:focus, select:focus { border-color: var(--blue); background: #fff; }
+  .mono {
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-size: 11.5px;
+    background: var(--surface);
+    border-radius: 10px;
+    padding: 9px;
+    word-break: break-all;
+    color: #334155;
+    margin-bottom: 8px;
+  }
+  .row { display: flex; gap: 8px; }
+  .peer-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 8px 10px;
+    border-radius: 10px;
+    background: var(--surface);
+    margin-top: 6px;
+    font-size: 12.5px;
+  }
+  .hist-list {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    max-height: 220px;
+    overflow-y: auto;
+  }
+  .hist-item {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 9px 11px;
+    border-radius: 12px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+  }
+  .hist-body {
+    flex: 1;
+    min-width: 0;
+  }
+  .hist-meta {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 11px;
+    color: var(--muted);
+    margin-bottom: 3px;
+  }
+  .hist-text {
+    font-size: 13px;
+    color: var(--text);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .hist-thumb {
+    width: 44px;
+    height: 44px;
+    object-fit: cover;
+    border-radius: 9px;
+    border: 1px solid var(--border);
+    flex-shrink: 0;
+    background: #fff;
+    cursor: zoom-in;
+    transition: transform .12s;
+  }
+  .hist-thumb:hover { transform: scale(1.06); }
+  .lightbox-bg {
+    position: fixed;
+    inset: 0;
+    background: rgba(15, 23, 42, 0.86);
+    backdrop-filter: blur(8px);
+    display: none;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 14px;
+    padding: 20px;
+    z-index: 40;
+  }
+  .lightbox-bg.open { display: flex; }
+  .lightbox-img {
+    max-width: 92vw;
+    max-height: 80vh;
+    border-radius: 14px;
+    box-shadow: 0 24px 60px rgba(0, 0, 0, 0.5);
+    object-fit: contain;
+    background: #fff;
+  }
+  .lightbox-bar {
+    display: flex;
+    gap: 10px;
+  }
+  .hist-btn {
+    border: 0;
+    background: #fff;
+    color: var(--blue);
+    font: inherit;
+    font-size: 12px;
+    font-weight: 600;
+    padding: 6px 10px;
+    border-radius: 9px;
+    cursor: pointer;
+    flex-shrink: 0;
+    box-shadow: 0 1px 3px rgba(15, 23, 42, 0.08);
+  }
+  .hist-btn:hover { background: var(--blue-soft); }
+  .hist-del {
+    border: 0;
+    background: transparent;
+    color: var(--muted);
+    font: inherit;
+    font-size: 16px;
+    line-height: 1;
+    padding: 4px 7px;
+    border-radius: 8px;
+    cursor: pointer;
+    flex-shrink: 0;
+  }
+  .hist-del:hover { background: #fef2f2; color: var(--danger); }
+  #toast {
+    position: fixed;
+    left: 50%;
+    bottom: 22px;
+    transform: translate(-50%, 14px);
+    background: #0f172a;
+    color: #fff;
+    padding: 10px 16px;
+    border-radius: 999px;
+    font-size: 13px;
+    font-weight: 500;
+    opacity: 0;
+    transition: all .2s;
+    pointer-events: none;
+    z-index: 30;
+  }
+  #toast.show { opacity: 1; transform: translate(-50%, 0); }
+</style>
+</head>
+<body>
+<main class="shell">
+  <div class="topbar">
+    <div class="brand">
+      <div class="logo">
+        <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/>
+          <path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/>
+        </svg>
+      </div>
+      <span>ICOPY</span>
+    </div>
+    <div class="lang-switch" id="langSwitch"></div>
+  </div>
+
+  <div class="hero">
+    <h1 data-i18n="headline"></h1>
+    <div class="devices">iPhone · iPad · Mac ↔ Windows ↔ Linux ↔ Android ↔ Wear OS</div>
+  </div>
+
+  <div class="status-pill">
+    <span class="dot"></span>
+    <span id="statusText" data-i18n="status_ready"></span>
+  </div>
+
+  <div class="content-grid">
+    <div class="left-col">
+      <!-- Safari Handoff Box -->
+      <div class="box handoff">
+        <div class="box-head">
+          <span data-i18n="safari_handoff"></span>
+          <span>Safari</span>
+        </div>
+        <div class="box-content empty" id="handoffValue" data-i18n="no_handoff"></div>
+        <div class="box-actions">
+          <button class="btn btn-primary" id="openHandoffBtn" onclick="openReceivedHandoff()" disabled style="opacity:.45">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>
+            <span data-i18n="open_now"></span>
+          </button>
+          <button class="btn btn-soft" onclick="quickSendHandoff()">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>
+            <span data-i18n="send_safari"></span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Latest Clipboard Box -->
+      <div class="box">
+        <div class="box-head">
+          <span data-i18n="latest_clip"></span>
+          <span id="clipKind">—</span>
+        </div>
+        <div class="box-content empty" id="clipValue" data-i18n="no_clip"></div>
+        <img id="clipImg" alt="Clipboard preview" onclick="openImageZoom(state?.live?.latest_clipboard_id, this.src)" style="display:none;max-width:100%;max-height:220px;border-radius:12px;border:1px solid var(--border);margin-top:8px;object-fit:contain;background:#fff;cursor:zoom-in" />
+        <div class="box-actions">
+          <button class="btn btn-soft" onclick="copyLatestClip()">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+            <span data-i18n="copy_btn"></span>
+          </button>
+          <button class="btn btn-mint" onclick="openSettings()">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="2" width="14" height="20" rx="2"/><line x1="12" y1="18" x2="12.01" y2="18"/></svg>
+            <span data-i18n="connect_btn"></span>
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <div class="right-col">
+      <!-- Clipboard History Box -->
+      <div class="box">
+        <div class="box-head">
+          <span data-i18n="history_title"></span>
+          <button class="link-btn" style="padding:2px 6px;font-size:12px" onclick="clearHistory()">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6"/><path d="M14 11v6"/></svg>
+            <span data-i18n="clear_history"></span>
+          </button>
+        </div>
+        <div class="hist-list" id="historyList">
+          <div class="box-content empty" data-i18n="no_history"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="chips">
+    <span class="chip">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
+      <span data-i18n="chip_text"></span>
+    </span>
+    <span class="chip mint">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg>
+      <span data-i18n="chip_link"></span>
+    </span>
+    <span class="chip">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg>
+      <span data-i18n="chip_image"></span>
+    </span>
+  </div>
+
+  <div class="footer">
+    <span id="peerCountText">—</span>
+    <button class="link-btn" onclick="openSettings()">
+      <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+      <span data-i18n="settings_btn"></span>
+    </button>
+  </div>
+</main>
+
+<!-- Settings Modal (all technical options tucked cleanly here) -->
+<div class="modal-bg" id="settingsModal" onclick="if(event.target===this) closeSettings()">
+  <div class="modal">
+    <div class="modal-head">
+      <h2 data-i18n="settings_title"></h2>
+      <button class="link-btn" onclick="closeSettings()" data-i18n="close_btn"></button>
+    </div>
+
+    <div class="sec">
+      <div class="sec-title" data-i18n="sec_apple"></div>
+      <div class="mono" id="contInfo">—</div>
+      <div class="row" style="margin-bottom:8px">
+        <button class="btn btn-primary" onclick="scanApple()">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.55a11 11 0 0 1 14.08 0"/><path d="M8.53 16.11a6 6 0 0 1 6.95 0"/><line x1="12" y1="20" x2="12.01" y2="20"/></svg>
+          <span data-i18n="scan_apple"></span>
+        </button>
+        <button class="btn btn-soft" onclick="advertiseBle()">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6.5 6.5 17.5 17.5 12 23 12 1 17.5 6.5 6.5 17.5"/></svg>
+          <span data-i18n="ble_btn"></span>
+        </button>
+      </div>
+      <div id="appleList"></div>
+      <details style="margin-top:8px">
+        <summary style="font-size:12px;color:var(--muted);cursor:pointer" data-i18n="keys_summary"></summary>
+        <div style="margin-top:8px">
+          <input id="irkInput" placeholder="BLE IRK (32 hex)" />
+          <input id="keyInput" placeholder="Handoff Key (32/64 hex)" />
+          <div class="row">
+            <button class="btn btn-soft" onclick="importKeys()" data-i18n="save_keys"></button>
+            <button class="btn btn-soft" onclick="keygen()" data-i18n="keygen_btn"></button>
+          </div>
+        </div>
+      </details>
+    </div>
+
+    <div class="sec">
+      <div class="sec-title" data-i18n="sec_pair"></div>
+      <div class="row" style="margin-bottom:10px">
+        <button class="btn btn-primary" onclick="startPin()">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+          <span data-i18n="show_pin_btn"></span>
+        </button>
+        <button class="btn btn-soft" onclick="scanLan()">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+          <span data-i18n="scan_lan_btn"></span>
+        </button>
+      </div>
+      <div id="pinDisplay" style="display:none;text-align:center;background:var(--blue-soft);border-radius:14px;padding:12px;margin-bottom:10px">
+        <div style="font-size:12px;color:var(--muted)" data-i18n="pin_hint"></div>
+        <div id="pinValue" style="font-size:32px;font-weight:800;letter-spacing:6px;color:var(--blue);margin-top:4px">000 000</div>
+      </div>
+      <div id="lanList" style="margin-bottom:8px"></div>
+      <div class="row" style="margin-bottom:8px">
+        <input id="pinIp" placeholder="IP (vd: 192.168.1.10)" style="margin-bottom:0" />
+        <input id="pinCode" placeholder="PIN 6 số" maxlength="7" inputmode="numeric" style="margin-bottom:0;max-width:130px;text-align:center;font-weight:700;letter-spacing:2px" />
+      </div>
+      <button class="btn btn-mint" style="width:100%;margin-bottom:8px" onclick="connectPin()">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg>
+        <span data-i18n="pair_btn"></span>
+      </button>
+      <div id="peersList"></div>
+      <details style="margin-top:10px">
+        <summary style="font-size:12px;color:var(--muted);cursor:pointer" data-i18n="manual_pair_summary"></summary>
+        <div style="margin-top:8px">
+          <div class="mono" id="myFp">—</div>
+          <div class="row" style="margin-bottom:8px">
+            <button class="btn btn-soft" onclick="copyText('myFp')" data-i18n="copy_sha"></button>
+            <button class="btn btn-soft" onclick="copyCode()" data-i18n="copy_code"></button>
+          </div>
+          <input id="pairCode" placeholder="Pairing code" />
+          <input id="pairFp" placeholder="SHA-256" />
+          <button class="btn btn-soft" style="width:100%" onclick="pairDevice()" data-i18n="pair_btn"></button>
+        </div>
+      </details>
+    </div>
+  </div>
+</div>
+
+<!-- Custom Safari Handoff Modal (no browser alert/prompt) -->
+<div class="modal-bg" id="handoffModal" onclick="if(event.target===this) closeHandoffModal()">
+  <div class="modal" style="max-width:420px">
+    <div class="modal-head">
+      <h2 data-i18n="send_safari"></h2>
+      <button class="link-btn" onclick="closeHandoffModal()" data-i18n="close_btn"></button>
+    </div>
+    <select id="handoffPeerSelect"></select>
+    <input id="handoffUrlInput" type="url" placeholder="https://example.com" />
+    <div class="row">
+      <button class="btn btn-soft" onclick="closeHandoffModal()" data-i18n="close_btn"></button>
+      <button class="btn btn-primary" onclick="submitHandoffModal()">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>
+        <span data-i18n="send_safari"></span>
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- Image Lightbox Modal -->
+<div class="lightbox-bg" id="imgLightbox" onclick="if(event.target===this) closeImageZoom()">
+  <img id="lightboxImg" class="lightbox-img" alt="Zoomed preview" />
+  <div class="lightbox-bar">
+    <button class="btn btn-primary" style="flex:0;padding:10px 18px" onclick="copyZoomedImage()">
+      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+      <span data-i18n="copy_btn"></span>
+    </button>
+    <button class="btn btn-soft" style="flex:0;padding:10px 18px" onclick="closeImageZoom()" data-i18n="close_btn"></button>
+  </div>
+</div>
+
+<div id="toast"></div>
+
+<script>
+const T = {
+  vi: {
+    headline: "Copy ở đây. Dán ở kia.",
+    status_ready: "Đang chạy nền · Đóng cửa sổ vẫn đồng bộ",
+    safari_handoff: "Tiếp tục trang web",
+    no_handoff: "Chưa có trang Safari nào gửi sang",
+    open_now: "Mở ngay",
+    send_safari: "Gửi link Safari",
+    latest_clip: "Clipboard gần nhất",
+    no_clip: "Copy chữ, link hoặc ảnh để đồng bộ tự động",
+    history_title: "Lịch sử gần đây",
+    clear_history: "Xóa lịch sử",
+    no_history: "Chưa có lịch sử copy nào",
+    dir_out: "↑ Đã copy",
+    dir_in: "↓ Đã nhận",
+    copy_btn: "Sao chép",
+    connect_btn: "Thiết bị",
+    chip_text: "Văn bản (3 MiB)",
+    chip_link: "Liên kết",
+    chip_image: "Ảnh Full HD",
+    settings_btn: "Cài đặt & Kết nối",
+    settings_title: "Kết nối & Cài đặt",
+    close_btn: "Đóng",
+    sec_apple: "Thiết bị xung quanh & Apple Continuity",
+    apple_ready: "Đã kích hoạt phiên Continuity (tự dùng lại khóa đã lưu)",
+    apple_mac_bridge: "Đang dùng Apple Continuity có sẵn trên Mac (iPhone/iPad không cần cài app)",
+    apple_need_keys: "Sẵn sàng quét thiết bị Apple · Mở mục khóa bên dưới nếu muốn kết nối trực tiếp từ Windows",
+    scan_apple: "Quét tất cả máy xung quanh",
+    ble_btn: "Phát BLE 0x0C",
+    keys_summary: "Khóa Continuity nâng cao (IRK / AES)",
+    save_keys: "Lưu khóa",
+    keygen_btn: "Tạo khóa thử",
+    sec_pair: "Ghép nhanh bằng mã 6 số (Windows / Android / Mac)",
+    show_pin_btn: "Hiện mã 6 số",
+    scan_lan_btn: "Tìm máy gần đây",
+    pin_hint: "Nhập 6 số này trên máy bên kia (hiệu lực 2 phút)",
+    manual_pair_summary: "Ghép thủ công nâng cao (SHA-256)",
+    no_lan: "Chưa thấy máy ICOPY nào đang mở trong LAN",
+    copy_sha: "Chép SHA-256",
+    copy_code: "Chép mã ghép",
+    pair_btn: "Ghép thiết bị",
+    peers_zero: "Chưa ghép thiết bị LAN",
+    peers_n: (n) => `Đã ghép ${n} thiết bị LAN`,
+    revoke: "Gỡ",
+    copied: "Đã sao chép!",
+    sent: "Đã gửi!",
+    scanning: "Đang quét tất cả thiết bị trong LAN...",
+    no_apple: "Chưa thấy thiết bị nào trong mạng LAN (mở khóa iPhone/iPad hoặc mở ICOPY trên máy khác)",
+    prompt_url: "Nhập đường dẫn web để chuyển sang Safari:",
+  },
+  en: {
+    headline: "Copy here. Paste there.",
+    status_ready: "Running in background · Keeps syncing when closed",
+    safari_handoff: "Continue browsing",
+    no_handoff: "No Safari Handoff page received yet",
+    open_now: "Open now",
+    send_safari: "Send to Safari",
+    latest_clip: "Latest clipboard",
+    no_clip: "Copy text, links, or images to sync automatically",
+    history_title: "Recent history",
+    clear_history: "Clear",
+    no_history: "No clipboard history yet",
+    dir_out: "↑ Copied",
+    dir_in: "↓ Received",
+    copy_btn: "Copy",
+    connect_btn: "Devices",
+    chip_text: "Text (3 MiB)",
+    chip_link: "Links",
+    chip_image: "Full HD Images",
+    settings_btn: "Settings & Devices",
+    settings_title: "Devices & Settings",
+    close_btn: "Close",
+    sec_apple: "Nearby Devices & Apple Continuity",
+    apple_ready: "Continuity session active (reusing saved keys)",
+    apple_mac_bridge: "Using native macOS Apple Continuity (no app needed on iPhone/iPad)",
+    apple_need_keys: "Ready to scan Apple devices · Add Continuity keys below for direct Windows mode",
+    scan_apple: "Scan all nearby devices",
+    ble_btn: "Broadcast BLE 0x0C",
+    keys_summary: "Advanced Continuity keys (IRK / AES)",
+    save_keys: "Save keys",
+    keygen_btn: "Generate local keys",
+    sec_pair: "Quick 6-Digit PIN Pairing (Windows / Android / Mac)",
+    show_pin_btn: "Show 6-digit PIN",
+    scan_lan_btn: "Find nearby",
+    pin_hint: "Enter this 6-digit PIN on the other device (valid 2 min)",
+    manual_pair_summary: "Advanced manual pairing (SHA-256)",
+    no_lan: "No other ICOPY devices found on LAN",
+    copy_sha: "Copy SHA-256",
+    copy_code: "Copy pairing code",
+    pair_btn: "Pair device",
+    peers_zero: "No LAN devices paired",
+    peers_n: (n) => `${n} LAN device(s) paired`,
+    revoke: "Remove",
+    copied: "Copied!",
+    sent: "Sent!",
+    scanning: "Scanning all nearby devices on LAN...",
+    no_apple: "No devices found on LAN (unlock iPhone/iPad or open ICOPY on another device)",
+    prompt_url: "Enter web URL to hand off to Safari:",
+  }
+};
+
+let state = null;
+function tr(key, arg) {
+  const code = state?.lang?.code || 'vi';
+  const pack = T[code] || T.en;
+  const val = pack[key] ?? T.en[key] ?? key;
+  return typeof val === 'function' ? val(arg) : val;
+}
+function applyTexts() {
+  document.querySelectorAll('[data-i18n]').forEach(el => {
+    const key = el.getAttribute('data-i18n');
+    if (el.id === 'handoffValue' && state?.live?.latest_handoff_url) return;
+    if (el.id === 'clipValue' && state?.live?.latest_clipboard_preview) return;
+    el.textContent = tr(key);
+  });
+}
+function toast(msg) {
+  const el = document.getElementById('toast');
+  el.textContent = msg;
+  el.classList.add('show');
+  clearTimeout(window._t);
+  window._t = setTimeout(() => el.classList.remove('show'), 2500);
+}
+async function api(url, body) {
+  const res = await fetch(url, body !== undefined ? {
+    method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify(body)
+  } : {});
+  const data = await res.json();
+  if (!res.ok) throw new Error(data.error || res.statusText);
+  return data;
+}
+function openSettings() { document.getElementById('settingsModal').classList.add('open'); }
+function closeSettings() { document.getElementById('settingsModal').classList.remove('open'); }
+
+async function loadState() {
+  try {
+    state = await api('/api/state');
+    applyTexts();
+
+    // Language pills
+    const sw = document.getElementById('langSwitch');
+    sw.innerHTML = '';
+    state.lang.available.forEach(l => {
+      const btn = document.createElement('button');
+      btn.textContent = l.code.toUpperCase();
+      if (l.code === state.lang.code) btn.className = 'active';
+      btn.onclick = async () => {
+        await api('/api/lang', { code: l.code });
+        await loadState();
+      };
+      sw.appendChild(btn);
+    });
+
+    // Handoff preview
+    const hVal = document.getElementById('handoffValue');
+    const hBtn = document.getElementById('openHandoffBtn');
+    if (state.live.latest_handoff_url) {
+      hVal.textContent = state.live.latest_handoff_url;
+      hVal.classList.remove('empty');
+      hBtn.disabled = false;
+      hBtn.style.opacity = '1';
+    } else {
+      hVal.textContent = tr('no_handoff');
+      hVal.classList.add('empty');
+      hBtn.disabled = true;
+      hBtn.style.opacity = '.45';
+    }
+
+    // Clipboard preview
+    const cVal = document.getElementById('clipValue');
+    const cImg = document.getElementById('clipImg');
+    document.getElementById('clipKind').textContent = state.live.latest_clipboard_kind || '—';
+    if (state.live.latest_clipboard_image) {
+      cImg.src = state.live.latest_clipboard_image;
+      cImg.style.display = 'block';
+    } else {
+      cImg.style.display = 'none';
+      cImg.removeAttribute('src');
+    }
+    if (state.live.latest_clipboard_preview) {
+      cVal.textContent = state.live.latest_clipboard_preview;
+      cVal.classList.remove('empty');
+    } else {
+      cVal.textContent = tr('no_clip');
+      cVal.classList.add('empty');
+    }
+
+    // History list
+    const hList = document.getElementById('historyList');
+    const items = state.live.history || [];
+    hList.innerHTML = '';
+    if (!items.length) {
+      const empty = document.createElement('div');
+      empty.className = 'box-content empty';
+      empty.textContent = tr('no_history');
+      hList.appendChild(empty);
+    } else {
+      items.forEach((item, idx) => {
+        const row = document.createElement('div');
+        row.className = 'hist-item';
+        if (item.image_data_url) {
+          const img = document.createElement('img');
+          img.className = 'hist-thumb';
+          img.src = item.image_data_url;
+          img.alt = item.preview;
+          img.onclick = () => openImageZoom(item.id, item.image_data_url);
+          row.appendChild(img);
+        }
+        const body = document.createElement('div');
+        body.className = 'hist-body';
+        const meta = document.createElement('div');
+        meta.className = 'hist-meta';
+        const d = item.timestamp ? new Date(item.timestamp * 1000) : null;
+        const hhmm = d ? d.toTimeString().slice(0, 5) : '';
+        meta.textContent = `${item.direction === 'in' ? tr('dir_in') : tr('dir_out')} · ${item.kind.toUpperCase()}${hhmm ? ' · ' + hhmm : ''}`;
+        body.appendChild(meta);
+        const txt = document.createElement('div');
+        txt.className = 'hist-text';
+        txt.textContent = item.preview;
+        body.appendChild(txt);
+        row.appendChild(body);
+        const btn = document.createElement('button');
+        btn.className = 'hist-btn';
+        btn.textContent = tr('copy_btn');
+        btn.onclick = () => copyHistoryItem(idx);
+        row.appendChild(btn);
+        const del = document.createElement('button');
+        del.className = 'hist-del';
+        del.title = tr('clear_history');
+        del.textContent = '×';
+        del.onclick = () => deleteHistoryItem(item.id);
+        row.appendChild(del);
+        hList.appendChild(row);
+      });
+    }
+
+    // Peer count & settings details
+    document.getElementById('peerCountText').textContent =
+      state.peers.length ? tr('peers_n', state.peers.length) : tr('peers_zero');
+    document.getElementById('myFp').textContent = state.identity.fingerprint;
+    const contText = state.continuity.ready
+      ? tr('apple_ready')
+      : (state.platform === 'macos' ? tr('apple_mac_bridge') : tr('apple_need_keys'));
+    document.getElementById('contInfo').textContent = contText;
+
+    const peersList = document.getElementById('peersList');
+    peersList.innerHTML = '';
+    (state.peers || []).forEach(p => {
+      const pid = typeof p === 'string' ? p : String(p?.id || '');
+      const pname = typeof p === 'string' ? p.slice(0, 12) : String(p?.name || pid.slice(0, 12));
+      const row = document.createElement('div');
+      row.className = 'peer-row';
+      const label = document.createElement('strong');
+      label.textContent = pname;
+      const btn = document.createElement('button');
+      btn.className = 'btn btn-danger';
+      btn.style.cssText = 'flex:0;padding:5px 10px';
+      btn.textContent = tr('revoke');
+      btn.onclick = () => revokePeer(pid);
+      row.appendChild(label);
+      row.appendChild(btn);
+      peersList.appendChild(row);
+    });
+  } catch (e) { toast(e.message); }
+}
+
+async function openReceivedHandoff() {
+  try { await api('/api/open-handoff', {}); } catch (e) { toast(e.message); }
+}
+function closeHandoffModal() {
+  document.getElementById('handoffModal').classList.remove('open');
+}
+function quickSendHandoff() {
+  if (!state?.peers?.length) { openSettings(); return; }
+  const sel = document.getElementById('handoffPeerSelect');
+  sel.innerHTML = '';
+  state.peers.forEach(p => {
+    const pid = typeof p === 'string' ? p : String(p?.id || '');
+    const pname = typeof p === 'string' ? p.slice(0, 12) : String(p?.name || pid.slice(0, 12));
+    const opt = document.createElement('option');
+    opt.value = pid;
+    opt.textContent = pname;
+    sel.appendChild(opt);
+  });
+  const input = document.getElementById('handoffUrlInput');
+  input.value = state.safari_url || '';
+  document.getElementById('handoffModal').classList.add('open');
+  input.focus();
+}
+async function submitHandoffModal() {
+  const peer = document.getElementById('handoffPeerSelect').value;
+  const url = document.getElementById('handoffUrlInput').value.trim();
+  if (!url) { toast(tr('prompt_url')); return; }
+  try {
+    await api('/api/handoff', { peer, url });
+    closeHandoffModal();
+    toast(tr('sent'));
+  } catch (e) { toast(e.message); }
+}
+async function copyLatestClip() {
+  const id = state?.live?.latest_clipboard_id;
+  if (id) {
+    try {
+      await api('/api/history/copy', { id });
+      toast(tr('copied'));
+      return;
+    } catch (_) {}
+  }
+  const txt = state?.live?.latest_clipboard_preview;
+  if (!txt) return;
+  navigator.clipboard.writeText(txt);
+  toast(tr('copied'));
+}
+async function copyHistoryItem(idx) {
+  const item = state?.live?.history?.[idx];
+  if (!item) return;
+  try {
+    await api('/api/history/copy', { id: item.id });
+    toast(tr('copied'));
+  } catch (e) {
+    if (item.full_text) {
+      navigator.clipboard.writeText(item.full_text);
+      toast(tr('copied'));
+    } else {
+      toast(e.message);
+    }
+  }
+}
+async function clearHistory() {
+  try {
+    await api('/api/history/clear', {});
+    await loadState();
+  } catch (e) { toast(e.message); }
+}
+async function deleteHistoryItem(id) {
+  try {
+    await api('/api/history/delete', { id });
+    await loadState();
+  } catch (e) { toast(e.message); }
+}
+function copyText(id) {
+  navigator.clipboard.writeText(document.getElementById(id).textContent);
+  toast(tr('copied'));
+}
+function copyCode() {
+  if (!state) return;
+  navigator.clipboard.writeText(state.identity.code);
+  toast(tr('copied'));
+}
+async function startPin() {
+  try {
+    const r = await api('/api/pin/start', {});
+    document.getElementById('pinDisplay').style.display = 'block';
+    document.getElementById('pinValue').textContent = r.pin.slice(0, 3) + ' ' + r.pin.slice(3);
+  } catch (e) { toast(e.message); }
+}
+async function scanLan() {
+  toast(tr('scanning'));
+  try {
+    const res = await api('/api/lan/scan', {});
+    const list = document.getElementById('lanList');
+    list.innerHTML = '';
+    if (!res.devices.length) {
+      list.innerHTML = `<div style="font-size:12px;color:var(--muted)">${tr('no_lan')}</div>`;
+      return;
+    }
+    res.devices.forEach(d => {
+      const row = document.createElement('div');
+      row.className = 'peer-row';
+      row.style.cursor = 'pointer';
+      row.innerHTML = `<strong>${d.name || d.id.slice(0,12)}</strong><span style="color:var(--blue)">${d.ip}</span>`;
+      row.onclick = () => {
+        document.getElementById('pinIp').value = d.ip;
+        document.getElementById('pinCode').focus();
+      };
+      list.appendChild(row);
+    });
+  } catch (e) { toast(e.message); }
+}
+async function connectPin() {
+  try {
+    await api('/api/pin/connect', {
+      ip: document.getElementById('pinIp').value.trim(),
+      pin: document.getElementById('pinCode').value.trim(),
+    });
+    document.getElementById('pinCode').value = '';
+    toast(tr('sent'));
+    loadState();
+  } catch (e) { toast(e.message); }
+}
+async function pairDevice() {
+  try {
+    await api('/api/pair', {
+      code: document.getElementById('pairCode').value.trim(),
+      fingerprint: document.getElementById('pairFp').value.trim(),
+    });
+    document.getElementById('pairCode').value = '';
+    document.getElementById('pairFp').value = '';
+    toast(tr('sent'));
+    loadState();
+  } catch (e) { toast(e.message); }
+}
+async function revokePeer(peer) {
+  try { await api('/api/revoke', { peer }); loadState(); } catch (e) { toast(e.message); }
+}
+async function scanApple() {
+  toast(tr('scanning'));
+  try {
+    const res = await api('/api/continuity/scan', {});
+    const list = document.getElementById('appleList');
+    list.innerHTML = '';
+    if (!res.devices.length) {
+      list.innerHTML = `<div style="font-size:12px;color:var(--muted)">${tr('no_apple')}</div>`;
+      return;
+    }
+    res.devices.forEach(d => {
+      const row = document.createElement('div');
+      row.className = 'peer-row';
+      const tag = d.kind || 'Apple';
+      const title = document.createElement('strong');
+      title.textContent = `${d.name || d.model} (${tag})`;
+      const addr = document.createElement('span');
+      addr.style.color = tag === 'ICOPY' ? 'var(--blue)' : 'var(--muted)';
+      addr.textContent = d.ip || d.addr;
+      row.appendChild(title);
+      row.appendChild(addr);
+      if (tag === 'ICOPY' && d.ip) {
+        row.style.cursor = 'pointer';
+        row.onclick = () => {
+          document.getElementById('pinIp').value = d.ip;
+          document.getElementById('pinCode').focus();
+        };
+      }
+      list.appendChild(row);
+    });
+  } catch (e) { toast(e.message); }
+}
+async function advertiseBle() {
+  try {
+    const r = await api('/api/continuity/advertise', {});
+    toast((r.broadcasted ? 'BLE OK: ' : 'BLE: ') + r.hex.slice(0, 18) + '…');
+  } catch (e) { toast(e.message); }
+}
+async function keygen() {
+  try {
+    const r = await api('/api/continuity/keygen', {});
+    toast('ID: ' + r.rapport_id);
+    loadState();
+  } catch (e) { toast(e.message); }
+}
+async function importKeys() {
+  try {
+    await api('/api/continuity/import-keys', {
+      irk: document.getElementById('irkInput').value.trim(),
+      key: document.getElementById('keyInput').value.trim(),
+    });
+    toast(tr('sent'));
+    loadState();
+  } catch (e) { toast(e.message); }
+}
+
+let zoomedImageId = null;
+function openImageZoom(id, fallbackSrc) {
+  zoomedImageId = id || null;
+  const el = document.getElementById('lightboxImg');
+  el.src = id ? `/api/history/image?id=${encodeURIComponent(id)}` : (fallbackSrc || '');
+  el.onerror = () => { if (fallbackSrc) el.src = fallbackSrc; };
+  document.getElementById('imgLightbox').classList.add('open');
+}
+function closeImageZoom() {
+  document.getElementById('imgLightbox').classList.remove('open');
+}
+async function copyZoomedImage() {
+  if (!zoomedImageId) return;
+  try {
+    await api('/api/history/copy', { id: zoomedImageId });
+    toast(tr('copied'));
+  } catch (e) { toast(e.message); }
+}
+document.addEventListener('keydown', (e) => {
+  if (e.key === 'Escape') { closeImageZoom(); closeHandoffModal(); closeSettings(); }
+});
+
+function fitBigScreen() {
+  const shell = document.querySelector('.shell');
+  if (!shell) return;
+  shell.style.transform = '';
+  if (window.innerWidth >= 1500 && window.innerHeight >= 900) {
+    const sw = shell.offsetWidth || 1060;
+    const sh = shell.offsetHeight || 720;
+    const scale = Math.min(
+      (window.innerWidth - 72) / sw,
+      (window.innerHeight - 72) / sh,
+      2.35
+    );
+    if (scale > 1.05) {
+      shell.style.transform = `scale(${scale.toFixed(3)})`;
+    }
+  }
+}
+window.addEventListener('resize', fitBigScreen);
+window.addEventListener('load', fitBigScreen);
+
+loadState().then(fitBigScreen);
+setInterval(loadState, 3000);
+</script>
+</body>
+</html>

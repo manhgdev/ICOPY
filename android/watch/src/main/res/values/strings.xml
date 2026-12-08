@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Auto-generated from locales/*.json by scripts/sync-android-locales.py -->
+<resources>
+    <string name="app_name">ICOPY</string>
+    <string name="watch_choose_device">Choose device</string>
+    <string name="watch_forward">Forward</string>
+    <string name="watch_forward_failed">Content expired or target disconnected</string>
+    <string name="watch_forwarded">Forwarded</string>
+    <string name="watch_forwarding">Forwarding...</string>
+    <string name="watch_image">Image</string>
+    <string name="watch_no_confirmation">No confirmation yet. You can retry.</string>
+    <string name="watch_no_content">No content</string>
+    <string name="watch_no_paired_devices">No paired devices</string>
+    <string name="watch_phone_disconnected">Phone disconnected</string>
+</resources>
