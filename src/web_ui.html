@@ -102,22 +102,56 @@
       align-items: stretch;
       flex: 1;
       min-height: 0;
+      overflow: hidden;
     }
-    .left-col, .right-col { gap: 12px; min-height: 0; }
+    .left-col, .right-col { gap: 12px; min-height: 0; overflow: hidden; }
+    .left-col .box:first-child { flex-shrink: 0; }
+    .left-col .box:last-child {
+      flex: 1;
+      min-height: 0;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+    .left-col .box:last-child .box-head,
+    .left-col .box:last-child .box-content,
+    .left-col .box:last-child .box-actions { flex-shrink: 0; }
+    .left-col .box:last-child .box-actions { margin-top: auto; padding-top: 10px; }
     .right-col .box {
       height: 100%;
       display: flex;
       flex-direction: column;
       min-height: 0;
+      overflow: hidden;
     }
     .box { padding: 14px 16px; }
     .box-actions { margin-top: 10px; }
-    #clipImg { max-height: 170px !important; }
+    #clipImg {
+      flex: 1 1 0;
+      min-height: 56px;
+      max-height: 150px !important;
+      width: auto;
+      max-width: 100%;
+      align-self: flex-start;
+    }
     .hist-list { flex: 1; min-height: 0; max-height: none; overflow-y: auto; }
     .hist-text { font-size: 13.5px; }
     .chips { margin: 12px 0 10px; flex-shrink: 0; }
     .chip { font-size: 13px; padding: 6px 14px; }
     .footer { font-size: 13px; padding-top: 10px; flex-shrink: 0; }
+  }
+  /* Compact height desktop windows (e.g. 1080x700 - 1080x760) */
+  @media (min-width: 1024px) and (max-height: 760px) {
+    .shell { padding: 16px 22px 12px; }
+    .topbar { margin-bottom: 4px; }
+    .hero { margin-bottom: 6px; }
+    .hero h1 { font-size: 24px; }
+    .status-pill { padding: 6px 14px; margin-bottom: 10px; }
+    .box { padding: 12px 14px; }
+    .box-actions { margin-top: 8px; }
+    #clipImg { max-height: 105px !important; }
+    .chips { margin: 10px 0 8px; }
+    .footer { padding-top: 8px; }
   }
   /* Small Phone: < 420px */
   @media (max-width: 420px) {

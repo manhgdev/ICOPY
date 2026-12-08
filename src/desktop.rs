@@ -294,7 +294,7 @@ pub fn run() -> Result<()> {
                 watch_safari: false,
                 auto_open_handoff: false,
                 ui_port: Some(43728),
-                open_ui: false,
+                open_ui: true,
             },
         ),
         _ => println!("{}", i18n::t("cli.usage")),
@@ -491,6 +491,17 @@ fn listen(store: Store, options: ListenOptions) {
 }
 
 fn run_listener(store: Store, options: ListenOptions) -> Result<()> {
+    // If another ICOPY instance is already serving the local Web UI on this port,
+    // simply focus/re-open the standalone app window instead of failing with AddrInUse.
+    if let Some(port) = options.ui_port {
+        let addr = SocketAddr::from(([127, 0, 0, 1], port));
+        if std::net::TcpStream::connect_timeout(&addr, Duration::from_millis(250)).is_ok() {
+            if options.open_ui {
+                crate::web_ui::open_app_window(&format!("http://127.0.0.1:{port}"));
+            }
+            return Ok(());
+        }
+    }
     let mut watch = if options.manual {
         None
     } else {
@@ -566,7 +577,7 @@ fn run_listener(store: Store, options: ListenOptions) -> Result<()> {
         match tray.poll() {
             Some(crate::tray::Action::OpenUi) => {
                 if let Some(url) = ui_url.as_deref() {
-                    let _ = open::that(url);
+                    crate::web_ui::open_app_window(url);
                 }
             }
             Some(crate::tray::Action::Quit) => break,

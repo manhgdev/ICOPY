@@ -134,13 +134,46 @@ impl LiveState {
     }
 }
 
+/// Opens the ICOPY dashboard as a clean standalone desktop app window on Windows
+/// (via Edge/Chrome `--app=` mode without browser tabs or address bar), falling
+/// back to the system default browser if unavailable.
+pub fn open_app_window(url: &str) {
+    #[cfg(windows)]
+    {
+        use std::path::Path;
+        let app_arg = format!("--app={url}");
+        let candidates = [
+            r"C:\Program Files (x86)\Microsoft\Edge\Application\msedge.exe",
+            r"C:\Program Files\Microsoft\Edge\Application\msedge.exe",
+            r"C:\Program Files\Google\Chrome\Application\chrome.exe",
+            r"C:\Program Files (x86)\Google\Chrome\Application\chrome.exe",
+            "msedge.exe",
+            "chrome.exe",
+        ];
+        for bin in candidates {
+            if bin.contains('\\') && !Path::new(bin).exists() {
+                continue;
+            }
+            if std::process::Command::new(bin)
+                .arg(&app_arg)
+                .arg("--window-size=1080,780")
+                .spawn()
+                .is_ok()
+            {
+                return;
+            }
+        }
+    }
+    let _ = open::that(url);
+}
+
 pub fn spawn(store: Store, port: u16, open_browser: bool, live: Arc<Mutex<LiveState>>) -> Result<String> {
     let addr = SocketAddr::from(([127, 0, 0, 1], port));
     let listener = TcpListener::bind(addr).with_context(|| format!("binding UI on {addr}"))?;
     let url = format!("http://127.0.0.1:{port}");
     println!("ICOPY UI: {url}");
     if open_browser {
-        let _ = open::that(&url);
+        open_app_window(&url);
     }
     thread::spawn(move || {
         for incoming in listener.incoming() {

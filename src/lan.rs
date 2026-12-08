@@ -21,6 +21,7 @@ use std::{
 const SERVICE: &str = "_icopy._tcp.local.";
 const SERVER_NAME: &str = "icopy.local";
 const TIMEOUT: Duration = Duration::from_secs(8);
+pub const SERVICE_PORT: u16 = 43727;
 pub const PIN_PORT: u16 = 43729;
 
 #[derive(Clone)]
@@ -754,8 +755,8 @@ pub fn start_pin_pairing_on(store: Store, bind_addr: SocketAddr) -> Result<(Stri
         let deadline = Instant::now() + Duration::from_secs(120);
         let mut attempts = 0u8;
         while Instant::now() < deadline && attempts < 3 {
-            let mut socket = match listener.accept() {
-                Ok((s, _)) => s,
+            let (mut socket, peer_addr) = match listener.accept() {
+                Ok(pair) => pair,
                 Err(e) if e.kind() == std::io::ErrorKind::WouldBlock => {
                     thread::sleep(Duration::from_millis(50));
                     continue;
@@ -797,6 +798,10 @@ pub fn start_pin_pairing_on(store: Store, bind_addr: SocketAddr) -> Result<(Stri
                     if let Some(name) = req.device_name.as_deref() {
                         let _ = store.set_peer_name(&peer_id, name);
                     }
+                    let _ = store.set_peer_address(
+                        &peer_id,
+                        SocketAddr::new(peer_addr.ip(), SERVICE_PORT),
+                    );
                     let _ = protocol::write_json(
                         &mut socket,
                         &PinResponse {
@@ -861,5 +866,6 @@ pub fn pair_with_pin_addr(store: &Store, addr: SocketAddr, pin: &str) -> Result<
     if let Some(name) = resp.device_name.as_deref() {
         let _ = store.set_peer_name(&peer_id, name);
     }
+    let _ = store.set_peer_address(&peer_id, SocketAddr::new(addr.ip(), SERVICE_PORT));
     Ok(peer_id)
 }
