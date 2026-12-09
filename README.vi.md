@@ -60,4 +60,4 @@ Chế độ thủ công dùng `icopy listen --manual`. Các lệnh khả dụng:
 
 ## Giấy phép
 
-Dự án này được phát hành theo giấy phép **GNU Affero General Public License v3.0 (AGPL-3.0-or-later)**. Xem toàn văn tại [LICENSE](LICENSE).
+Dự án này được phát hành theo giấy phép **Apache License 2.0 (Apache-2.0)**. Xem toàn văn tại [LICENSE](LICENSE).

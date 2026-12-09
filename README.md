@@ -68,4 +68,4 @@ Apple documents Universal Clipboard across Apple devices and Handoff from Apple 
 
 ## License
 
-This project is licensed under the **GNU Affero General Public License v3.0 (AGPL-3.0-or-later)**. See [LICENSE](LICENSE) for the full text.
+This project is licensed under the **Apache License 2.0 (Apache-2.0)**. See [LICENSE](LICENSE) for the full text.
