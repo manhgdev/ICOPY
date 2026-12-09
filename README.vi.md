@@ -8,7 +8,7 @@ ICOPY đồng bộ văn bản, URL, ảnh và trang Safari Handoff giữa các t
 
 | Desktop (macOS / Windows / Linux) | Android |
 | :---: | :---: |
-| <img src="assets/screenshots/desktop.png" alt="ICOPY Desktop Web UI" width="600" /> | <img src="assets/screenshots/android.png" alt="ICOPY Android App" width="240" /> |
+| <img src="assets/screenshots/desktop-vi.png" alt="ICOPY Desktop Web UI" width="600" /> | <img src="assets/screenshots/android-vi.png" alt="ICOPY Android App" width="240" /> |
 
 ## Hỗ trợ nền tảng
 

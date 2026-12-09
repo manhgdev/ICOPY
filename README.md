@@ -6,9 +6,9 @@ ICOPY syncs text, URLs, images, and Safari Handoff pages between paired devices 
 
 ## Screenshots
 
-| Desktop (macOS / Windows / Linux) | Android |
-| :---: | :---: |
-| <img src="assets/screenshots/desktop.png" alt="ICOPY Desktop Web UI" width="600" /> | <img src="assets/screenshots/android.png" alt="ICOPY Android App" width="240" /> |
+| Desktop (macOS / Windows / Linux) | iOS (iPhone / iPad) | Android |
+| :---: | :---: | :---: |
+| <img src="assets/screenshots/desktop.png" alt="ICOPY Desktop Web UI" width="520" /> | <img src="assets/screenshots/ios.png" alt="ICOPY iOS App" width="220" /> | <img src="assets/screenshots/android.png" alt="ICOPY Android App" width="220" /> |
 
 ## Platform Support
 
