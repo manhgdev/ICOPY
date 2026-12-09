@@ -50,14 +50,25 @@ peer_names.json
 # Cloudflare Worker, Node & Apple / Xcode build outputs
 node_modules/
 .wrangler/
+server/.wrangler/
+server/dist/
+apple/build/
+apple/build-signed/
+apple/DerivedData/
 apple/Frameworks/
+apple/*.xcodeproj/xcuserdata/
+apple/*.xcodeproj/project.xcworkspace/xcuserdata/
 *.xcframework/
 *.xcarchive/
+*.dSYM/
 *.ipa
 *.dmg
+*.app/
 DerivedData/
 xcuserdata/
 *.xcuserstate
+*.xcactivitylog
+*.xcbuilddata/
 
 # Personal drafts
 BAI_DANG_FACEBOOK.md

@@ -1989,22 +1989,28 @@ struct ContentView: View {
     }
 
     private var footerBar: some View {
-        HStack(spacing: 12) {
+        HStack(alignment: .center, spacing: 8) {
             Text(t.pairedFooter(total: model.peers.count, onlineCloud: model.account.onlineDevices.count))
-                .font(.system(size: 13.5, weight: .medium))
+                .font(.system(size: 12.5, weight: .medium))
                 .foregroundStyle(ICopyTheme.muted)
                 .lineLimit(1)
-            Spacer()
+                .minimumScaleFactor(0.75)
+            Spacer(minLength: 4)
             Button {
                 model.startWebShare()
                 showMainWebShareSheet = true
             } label: {
-                Label("Web QR", systemImage: "qrcode")
-                    .font(.system(size: 13, weight: .bold))
-                    .foregroundStyle(ICopyTheme.primary)
-                    .padding(.horizontal, 10)
-                    .padding(.vertical, 5)
-                    .background(ICopyTheme.primarySoft, in: Capsule())
+                HStack(spacing: 4) {
+                    Image(systemName: "qrcode")
+                    Text("Web QR")
+                        .lineLimit(1)
+                }
+                .font(.system(size: 12.5, weight: .bold))
+                .foregroundStyle(ICopyTheme.primary)
+                .padding(.horizontal, 9)
+                .padding(.vertical, 5)
+                .background(ICopyTheme.primarySoft, in: Capsule())
+                .fixedSize(horizontal: true, vertical: false)
             }
             .buttonStyle(.plain)
             .sheet(isPresented: $showMainWebShareSheet) {
@@ -2013,9 +2019,14 @@ struct ContentView: View {
             Button {
                 model.showSettingsSheet = true
             } label: {
-                Label(t.settingsAndPairing, systemImage: "gearshape")
-                    .font(.system(size: 14, weight: .bold))
-                    .foregroundStyle(ICopyTheme.emeraldText)
+                HStack(alignment: .center, spacing: 5) {
+                    Image(systemName: "gearshape")
+                    Text(t.settingsAndPairing)
+                        .lineLimit(1)
+                }
+                .font(.system(size: 13, weight: .bold))
+                .foregroundStyle(ICopyTheme.emeraldText)
+                .fixedSize(horizontal: true, vertical: false)
             }
             .buttonStyle(.plain)
         }
