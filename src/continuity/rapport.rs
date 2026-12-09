@@ -28,17 +28,30 @@ pub struct CompanionDevice {
     pub rp_ad: Option<String>,
 }
 
-/// Discovers Apple Continuity / Rapport (`_companion-link._tcp.local.`) peers on the local network.
+/// Discovers nearby Apple devices on the local network via Continuity/Rapport
+/// (`_companion-link._tcp`), AirPlay (`_airplay._tcp`), and iPhone/iPad Wi-Fi services
+/// (`_apple-mobdev2._tcp`, `_remotepairing._tcp`).
 pub fn discover(timeout: Duration) -> Result<Vec<CompanionDevice>> {
     let daemon = ServiceDaemon::new()?;
-    let receiver = daemon.browse(COMPANION_LINK_SERVICE)?;
+    let services = [
+        COMPANION_LINK_SERVICE,
+        "_airplay._tcp.local.",
+        "_apple-mobdev2._tcp.local.",
+        "_remotepairing._tcp.local.",
+    ];
+    let receivers: Vec<_> = services
+        .iter()
+        .filter_map(|svc| daemon.browse(svc).ok().map(|rx| (*svc, rx)))
+        .collect();
     let deadline = Instant::now() + timeout;
-    let mut found: BTreeMap<String, CompanionDevice> = BTreeMap::new();
+    let mut found: BTreeMap<IpAddr, CompanionDevice> = BTreeMap::new();
 
     while Instant::now() < deadline {
-        let remaining = deadline.saturating_duration_since(Instant::now());
-        match receiver.recv_timeout(remaining.min(Duration::from_millis(200))) {
-            Ok(ServiceEvent::ServiceResolved(info)) => {
+        for (svc, receiver) in &receivers {
+            while let Ok(ev) = receiver.try_recv() {
+                let ServiceEvent::ServiceResolved(info) = ev else {
+                    continue;
+                };
                 let addr = info
                     .get_addresses_v4()
                     .into_iter()
@@ -47,10 +60,30 @@ pub fn discover(timeout: Duration) -> Result<Vec<CompanionDevice>> {
                 let Some(address) = addr else {
                     continue;
                 };
-                let name = info.get_fullname().to_string();
+                let host_clean = info
+                    .get_hostname()
+                    .trim_end_matches('.')
+                    .trim_end_matches(".local")
+                    .to_string();
+                let raw_name = info
+                    .get_fullname()
+                    .split("._")
+                    .next()
+                    .unwrap_or("")
+                    .trim()
+                    .to_string();
+                let is_ios_svc = svc.contains("mobdev") || svc.contains("remotepairing");
+                let name = if is_ios_svc && !host_clean.is_empty() {
+                    host_clean
+                } else if !raw_name.is_empty() {
+                    raw_name
+                } else {
+                    host_clean
+                };
+                let default_model = if is_ios_svc { "iPhone / iPad" } else { "Apple" };
                 let model = info
                     .get_property_val_str("model")
-                    .unwrap_or("AppleDevice")
+                    .unwrap_or(default_model)
                     .to_string();
                 let rp_vr = info
                     .get_property_val_str("rpVr")
@@ -62,28 +95,24 @@ pub fn discover(timeout: Duration) -> Result<Vec<CompanionDevice>> {
                     .to_string();
                 let rp_ba = info.get_property_val_str("rpBA").map(str::to_string);
                 let rp_ad = info.get_property_val_str("rpAD").map(str::to_string);
-                found.insert(
-                    name.clone(),
-                    CompanionDevice {
-                        name,
-                        model,
-                        address,
-                        rp_vr,
-                        rp_fl,
-                        rp_ba,
-                        rp_ad,
-                    },
-                );
+                found.entry(address.ip()).or_insert(CompanionDevice {
+                    name,
+                    model,
+                    address,
+                    rp_vr,
+                    rp_fl,
+                    rp_ba,
+                    rp_ad,
+                });
             }
-            Ok(_) => {}
-            Err(_) => {}
         }
+        std::thread::sleep(Duration::from_millis(80));
     }
     let _ = daemon.shutdown();
     #[cfg(target_os = "macos")]
-    if found.is_empty() {
+    {
         for dev in discover_macos_dnssd() {
-            found.entry(dev.name.clone()).or_insert(dev);
+            found.entry(dev.address.ip()).or_insert(dev);
         }
     }
     Ok(found.into_values().collect())
@@ -111,9 +140,15 @@ fn run_dnssd_brief(args: &[&str], wait_ms: u64) -> String {
 #[cfg(target_os = "macos")]
 fn discover_macos_dnssd() -> Vec<CompanionDevice> {
     let mut results = Vec::new();
-    let mut seen = std::collections::BTreeSet::<String>::new();
-    for svc in ["_companion-link._tcp", "_airplay._tcp"] {
-        let browse = run_dnssd_brief(&["-B", svc, "local."], 600);
+    let mut seen_ips = std::collections::BTreeSet::<IpAddr>::new();
+    for svc in [
+        "_apple-mobdev2._tcp",
+        "_remotepairing._tcp",
+        "_companion-link._tcp",
+        "_airplay._tcp",
+    ] {
+        let is_ios_svc = svc.contains("mobdev") || svc.contains("remotepairing");
+        let browse = run_dnssd_brief(&["-B", svc, "local."], 500);
         let marker = format!("{svc}.");
         let mut instances = std::collections::BTreeSet::<String>::new();
         for line in browse.lines() {
@@ -125,13 +160,10 @@ fn discover_macos_dnssd() -> Vec<CompanionDevice> {
             }
         }
         for inst in instances {
-            if !seen.insert(inst.clone()) {
-                continue;
-            }
-            let lookup = run_dnssd_brief(&["-L", &inst, svc, "local."], 450);
+            let lookup = run_dnssd_brief(&["-L", &inst, svc, "local."], 400);
             let mut host = None;
             let mut port = 0u16;
-            let mut model = String::from("Apple");
+            let mut model = String::from(if is_ios_svc { "iPhone / iPad" } else { "Apple" });
             let mut rp_vr = String::from("-");
             let mut rp_fl = String::from("-");
             for line in lookup.lines() {
@@ -157,7 +189,7 @@ fn discover_macos_dnssd() -> Vec<CompanionDevice> {
             let Some(host_name) = host else {
                 continue;
             };
-            let addr_out = run_dnssd_brief(&["-G", "v4", &host_name], 450);
+            let addr_out = run_dnssd_brief(&["-G", "v4", &host_name], 400);
             let ip = addr_out.lines().find_map(|l| {
                 l.split_whitespace()
                     .find_map(|tok| tok.parse::<std::net::Ipv4Addr>().ok())
@@ -165,10 +197,23 @@ fn discover_macos_dnssd() -> Vec<CompanionDevice> {
             let Some(ipv4) = ip else {
                 continue;
             };
+            let ip_addr = IpAddr::V4(ipv4);
+            if !seen_ips.insert(ip_addr) {
+                continue;
+            }
+            let clean_host = host_name
+                .trim_end_matches('.')
+                .trim_end_matches(".local")
+                .to_string();
+            let display_name = if is_ios_svc && !clean_host.is_empty() {
+                clean_host
+            } else {
+                inst
+            };
             results.push(CompanionDevice {
-                name: inst,
+                name: display_name,
                 model,
-                address: SocketAddr::new(IpAddr::V4(ipv4), port),
+                address: SocketAddr::new(ip_addr, port),
                 rp_vr,
                 rp_fl,
                 rp_ba: None,

@@ -35,8 +35,13 @@ impl ClipboardState {
         offer: &Offer,
         apply: impl FnOnce(&Offer) -> anyhow::Result<()>,
     ) -> anyhow::Result<bool> {
-        if ticket.generation != self.generation
-            || ticket.clipboard_version != clipboard_version
+        let allow_concurrent = matches!(
+            offer.metadata().kind,
+            crate::protocol::Kind::File | crate::protocol::Kind::Video
+        );
+        if (!allow_concurrent
+            && (ticket.generation != self.generation
+                || ticket.clipboard_version != clipboard_version))
             || ticket.id != offer.metadata().id
             || self.seen.contains(&ticket.id)
         {

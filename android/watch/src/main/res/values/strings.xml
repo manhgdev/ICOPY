@@ -2,6 +2,7 @@
 <!-- Auto-generated from locales/*.json by scripts/sync-android-locales.py -->
 <resources>
     <string name="app_name">ICOPY</string>
+    <string name="app_slogan">Drop anything. Sync everywhere.</string>
     <string name="watch_choose_device">Choose device</string>
     <string name="watch_forward">Forward</string>
     <string name="watch_forward_failed">Content expired or target disconnected</string>

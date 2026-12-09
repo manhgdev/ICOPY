@@ -30,4 +30,5 @@
     <string name="android_share_image">Share image</string>
     <string name="android_unsupported_share">Shared content is not supported</string>
     <string name="app_name">ICOPY</string>
+    <string name="app_slogan">Drop anything. Sync everywhere.</string>
 </resources>

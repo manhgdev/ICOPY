@@ -1,0 +1,43 @@
+name: ICOPY
+options:
+  bundleIdPrefix: com.manhg
+  deploymentTarget:
+    iOS: "16.0"
+  xcodeVersion: "16.0"
+settings:
+  base:
+    DEVELOPMENT_TEAM: T6LRN76VMT
+    CODE_SIGN_STYLE: Automatic
+    MARKETING_VERSION: "0.1.0"
+    CURRENT_PROJECT_VERSION: "1"
+targets:
+  ICOPY:
+    type: application
+    platform: iOS
+    sources:
+      - path: ICOPY
+        excludes:
+          - "**/*.bk*"
+          - "Info.plist"
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.manhg.icopy
+        PRODUCT_NAME: ICOPY
+        INFOPLIST_FILE: ICOPY/Info.plist
+        SWIFT_OBJC_BRIDGING_HEADER: ICOPY/ICopyCore.h
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+        TARGETED_DEVICE_FAMILY: "1,2"
+        SUPPORTS_MAC_DESIGNED_FOR_IPHONE_IPAD: YES
+        LIBRARY_SEARCH_PATHS:
+          - "$(inherited)"
+          - "$(PROJECT_DIR)/../target/aarch64-apple-ios/release"
+        OTHER_LDFLAGS:
+          - "$(inherited)"
+          - "$(PROJECT_DIR)/../target/aarch64-apple-ios/release/libicopy.a"
+          - "-lresolv"
+    dependencies:
+      - sdk: Security.framework
+      - sdk: Network.framework
+      - sdk: LocalAuthentication.framework
+      - sdk: AuthenticationServices.framework
+      - sdk: UniformTypeIdentifiers.framework

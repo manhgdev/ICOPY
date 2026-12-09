@@ -1,0 +1,95 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<key>logFormatVersion</key>
+	<integer>13</integer>
+	<key>logs</key>
+	<dict>
+		<key>149D7D9F-E1BD-4A51-AFA6-A5B6035D02D5</key>
+		<dict>
+			<key>className</key>
+			<string>IDECommandLineBuildLog</string>
+			<key>documentTypeString</key>
+			<string>&lt;nil&gt;</string>
+			<key>domainType</key>
+			<string>Xcode.IDEActivityLogDomainType.BuildLog</string>
+			<key>fileName</key>
+			<string>149D7D9F-E1BD-4A51-AFA6-A5B6035D02D5.xcactivitylog</string>
+			<key>hasPrimaryLog</key>
+			<true/>
+			<key>primaryObservable</key>
+			<dict>
+				<key>highLevelStatus</key>
+				<string>W</string>
+				<key>totalNumberOfAnalyzerIssues</key>
+				<integer>0</integer>
+				<key>totalNumberOfErrors</key>
+				<integer>0</integer>
+				<key>totalNumberOfTestFailures</key>
+				<integer>0</integer>
+				<key>totalNumberOfWarnings</key>
+				<integer>21</integer>
+			</dict>
+			<key>schemeIdentifier-containerName</key>
+			<string>ICOPY project</string>
+			<key>schemeIdentifier-schemeName</key>
+			<string>ICOPY</string>
+			<key>schemeIdentifier-sharedScheme</key>
+			<integer>1</integer>
+			<key>signature</key>
+			<string>Building project ICOPY with scheme ICOPY and configuration Debug</string>
+			<key>timeStartedRecording</key>
+			<real>818518602.79896498</real>
+			<key>timeStoppedRecording</key>
+			<real>818518608.94017196</real>
+			<key>title</key>
+			<string>Building project ICOPY with scheme ICOPY and configuration Debug</string>
+			<key>uniqueIdentifier</key>
+			<string>149D7D9F-E1BD-4A51-AFA6-A5B6035D02D5</string>
+		</dict>
+		<key>C341228E-BE87-4B11-A9A8-4679D20A4002</key>
+		<dict>
+			<key>className</key>
+			<string>IDECommandLineBuildLog</string>
+			<key>documentTypeString</key>
+			<string>&lt;nil&gt;</string>
+			<key>domainType</key>
+			<string>Xcode.IDEActivityLogDomainType.BuildLog</string>
+			<key>fileName</key>
+			<string>C341228E-BE87-4B11-A9A8-4679D20A4002.xcactivitylog</string>
+			<key>hasPrimaryLog</key>
+			<true/>
+			<key>primaryObservable</key>
+			<dict>
+				<key>highLevelStatus</key>
+				<string>W</string>
+				<key>totalNumberOfAnalyzerIssues</key>
+				<integer>0</integer>
+				<key>totalNumberOfErrors</key>
+				<integer>0</integer>
+				<key>totalNumberOfTestFailures</key>
+				<integer>0</integer>
+				<key>totalNumberOfWarnings</key>
+				<integer>21</integer>
+			</dict>
+			<key>schemeIdentifier-containerName</key>
+			<string>ICOPY project</string>
+			<key>schemeIdentifier-schemeName</key>
+			<string>ICOPY</string>
+			<key>schemeIdentifier-sharedScheme</key>
+			<integer>1</integer>
+			<key>signature</key>
+			<string>Building project ICOPY with scheme ICOPY and configuration Release</string>
+			<key>timeStartedRecording</key>
+			<real>818518120.41023803</real>
+			<key>timeStoppedRecording</key>
+			<real>818518128.92524099</real>
+			<key>title</key>
+			<string>Building project ICOPY with scheme ICOPY and configuration Release</string>
+			<key>uniqueIdentifier</key>
+			<string>C341228E-BE87-4B11-A9A8-4679D20A4002</string>
+		</dict>
+	</dict>
+</dict>
+</plist>

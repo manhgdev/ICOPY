@@ -4,15 +4,20 @@ use crate::continuity::ble::{HandoffAdvertisement, APPLE_COMPANY_ID};
 use anyhow::{anyhow, Context, Result};
 use std::{
     io::{BufRead, BufReader},
+    os::windows::process::CommandExt,
     process::{Child, Command, Stdio},
     sync::mpsc,
     thread,
     time::Duration,
 };
 
+const CREATE_NO_WINDOW: u32 = 0x0800_0000;
+
 /// Publishes an Apple Continuity BLE `0x0C` advertisement on Windows 10/11 using the built-in
 /// WinRT `Windows.Devices.Bluetooth.Advertisement.BluetoothLEAdvertisementPublisher` API.
-pub fn publish_handoff(adv: &HandoffAdvertisement, duration: Duration) -> Result<()> {
+/// Returns `Ok(true)` if Bluetooth LE radio actively broadcasted (`Status=Started`),
+/// or `Ok(false)` if the WinRT call succeeded cleanly but no active BLE radio was available (`Aborted`).
+pub fn publish_handoff(adv: &HandoffAdvertisement, duration: Duration) -> Result<bool> {
     let tlv = adv.to_tlv_payload();
     let byte_list = tlv
         .iter()
@@ -23,30 +28,42 @@ pub fn publish_handoff(adv: &HandoffAdvertisement, duration: Duration) -> Result
     let script = format!(
         r#"$ErrorActionPreference = 'Stop'
 Add-Type -AssemblyName System.Runtime.WindowsRuntime
-$null = [Windows.Devices.Bluetooth.Advertisement.BluetoothLEAdvertisementPublisher, Windows.Devices.Bluetooth.Advertisement, ContentType=WindowsRuntime]
-$null = [Windows.Devices.Bluetooth.Advertisement.BluetoothLEManufacturerData, Windows.Devices.Bluetooth.Advertisement, ContentType=WindowsRuntime]
-$null = [Windows.Storage.Streams.DataWriter, Windows.Storage.Streams, ContentType=WindowsRuntime]
-$writer = [Windows.Storage.Streams.DataWriter]::new()
+$tAdv = [Windows.Devices.Bluetooth.Advertisement.BluetoothLEAdvertisement, Windows.Devices.Bluetooth.Advertisement, ContentType=WindowsRuntime]
+$tPub = [Windows.Devices.Bluetooth.Advertisement.BluetoothLEAdvertisementPublisher, Windows.Devices.Bluetooth.Advertisement, ContentType=WindowsRuntime]
+$tMd  = [Windows.Devices.Bluetooth.Advertisement.BluetoothLEManufacturerData, Windows.Devices.Bluetooth.Advertisement, ContentType=WindowsRuntime]
 [byte[]]$payload = @({byte_list})
-$writer.WriteBytes($payload)
-$mdata = [Windows.Devices.Bluetooth.Advertisement.BluetoothLEManufacturerData]::new([uint16]{APPLE_COMPANY_ID}, $writer.DetachBuffer())
-$pub = [Windows.Devices.Bluetooth.Advertisement.BluetoothLEAdvertisementPublisher]::new()
-$pub.Advertisement.ManufacturerData.Add($mdata)
+$buf = [System.Runtime.InteropServices.WindowsRuntime.WindowsRuntimeBufferExtensions]::AsBuffer($payload)
+$mdata = $tMd::new([uint16]{APPLE_COMPANY_ID}, $buf)
+$adv = $tAdv::new()
+$mdList = $tAdv.GetProperty('ManufacturerData').GetValue($adv)
+$icol = [System.Collections.Generic.ICollection`1].MakeGenericType($tMd)
+$icol.GetMethod('Add').Invoke($mdList, @($mdata))
+$pub = $tPub::new($adv)
 $pub.Start()
-Start-Sleep -Seconds {seconds}
+Start-Sleep -Milliseconds 350
+$st = [string]$pub.Status
+Write-Output ("BLE_STATUS=" + $st)
+if ($st -eq 'Started') {{
+    Start-Sleep -Seconds {seconds}
+}}
 $pub.Stop()
 "#
     );
-    let status = Command::new("powershell")
+    let output = Command::new("powershell")
         .args(["-NoProfile", "-NonInteractive", "-Command", &script])
-        .status()
+        .creation_flags(CREATE_NO_WINDOW)
+        .output()
         .context("launching Windows WinRT BLE publisher")?;
-    if !status.success() {
+    if !output.status.success() {
+        let stderr = String::from_utf8_lossy(&output.stderr).trim().to_string();
         return Err(anyhow!(
-            "WinRT BLE publisher exited with status {status} (ensure Bluetooth LE is enabled)"
+            "WinRT BLE publisher failed ({}): {}",
+            output.status,
+            if stderr.is_empty() { "unknown error" } else { &stderr }
         ));
     }
-    Ok(())
+    let stdout = String::from_utf8_lossy(&output.stdout);
+    Ok(stdout.contains("BLE_STATUS=Started"))
 }
 
 /// Watches incoming Apple Continuity BLE `0x0C` advertisements on Windows 10/11 via WinRT
@@ -84,6 +101,7 @@ while ($true) {{ Start-Sleep -Milliseconds 500 }}
         );
         let mut child = Command::new("powershell")
             .args(["-NoProfile", "-NonInteractive", "-Command", &script])
+            .creation_flags(CREATE_NO_WINDOW)
             .stdout(Stdio::piped())
             .stderr(Stdio::null())
             .spawn()

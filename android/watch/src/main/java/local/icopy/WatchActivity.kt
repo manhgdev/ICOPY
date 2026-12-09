@@ -41,7 +41,12 @@ class WatchActivity : Activity(), DataClient.OnDataChangedListener, MessageClien
         image = ImageView(this).apply { adjustViewBounds = true; maxHeight = 160 }
         body.addView(preview)
         body.addView(image)
-        body.addView(Button(this).apply { text = getString(R.string.watch_forward); setOnClickListener { forward() } })
+        body.addView(Button(this).apply {
+            text = getString(R.string.watch_forward)
+            setCompoundDrawablesRelativeWithIntrinsicBounds(R.drawable.ic_btn_send, 0, 0, 0)
+            compoundDrawablePadding = 12
+            setOnClickListener { forward() }
+        })
         body.addView(status)
         setContentView(ScrollView(this).apply { addView(body) })
     }

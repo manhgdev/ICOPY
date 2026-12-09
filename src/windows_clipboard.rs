@@ -50,6 +50,7 @@ pub fn apply(window: HWND, version: u64, offer: &Offer) -> Result<u64> {
             (CF_UNICODETEXT, bytes)
         }
         Kind::Image => (CF_DIBV5, bitmap(offer.payload())?),
+        Kind::Video | Kind::File => return Ok(version),
     };
 
     unsafe {

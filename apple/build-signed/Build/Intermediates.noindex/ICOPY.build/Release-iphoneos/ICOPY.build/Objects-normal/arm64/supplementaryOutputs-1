@@ -1,0 +1,12 @@
+{
+  "/Users/manhg/DEV/TOOL/RUST/ICOPY/apple/ICOPY/AccountSheetView.swift" : {
+    "abi-baseline-json" : "/Users/manhg/DEV/TOOL/RUST/ICOPY/apple/build-signed/Build/Intermediates.noindex/ICOPY.build/Release-iphoneos/ICOPY.build/Objects-normal/arm64/ICOPY.abi.json",
+    "const-values" : "/Users/manhg/DEV/TOOL/RUST/ICOPY/apple/build-signed/Build/Intermediates.noindex/ICOPY.build/Release-iphoneos/ICOPY.build/Objects-normal/arm64/ICOPY-primary.swiftconstvalues",
+    "dependencies" : "/Users/manhg/DEV/TOOL/RUST/ICOPY/apple/build-signed/Build/Intermediates.noindex/ICOPY.build/Release-iphoneos/ICOPY.build/Objects-normal/arm64/ICOPY-primary.d",
+    "diagnostics" : "/Users/manhg/DEV/TOOL/RUST/ICOPY/apple/build-signed/Build/Intermediates.noindex/ICOPY.build/Release-iphoneos/ICOPY.build/Objects-normal/arm64/ICOPY-primary.dia",
+    "objc-header" : "/Users/manhg/DEV/TOOL/RUST/ICOPY/apple/build-signed/Build/Intermediates.noindex/ICOPY.build/Release-iphoneos/ICOPY.build/Objects-normal/arm64/ICOPY-Swift.h",
+    "swiftdoc" : "/Users/manhg/DEV/TOOL/RUST/ICOPY/apple/build-signed/Build/Intermediates.noindex/ICOPY.build/Release-iphoneos/ICOPY.build/Objects-normal/arm64/ICOPY.swiftdoc",
+    "swiftmodule" : "/Users/manhg/DEV/TOOL/RUST/ICOPY/apple/build-signed/Build/Intermediates.noindex/ICOPY.build/Release-iphoneos/ICOPY.build/Objects-normal/arm64/ICOPY.swiftmodule",
+    "swiftsourceinfo" : "/Users/manhg/DEV/TOOL/RUST/ICOPY/apple/build-signed/Build/Intermediates.noindex/ICOPY.build/Release-iphoneos/ICOPY.build/Objects-normal/arm64/ICOPY.swiftsourceinfo"
+  }
+}

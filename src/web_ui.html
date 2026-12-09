@@ -1,10 +1,12 @@
 <!doctype html>
-<html lang="vi">
+<html lang="en" translate="no" class="notranslate">
 <head>
 <meta charset="utf-8" />
+<meta name="google" content="notranslate" />
 <meta name="viewport" content="width=device-width,initial-scale=1" />
+<link rel="icon" type="image/x-icon" href="/favicon.ico" />
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0%25' y1='0%25' x2='100%25' y2='100%25'%3E%3Cstop offset='0%25' stop-color='%232563EB'/%3E%3Cstop offset='100%25' stop-color='%2310B981'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect x='2' y='2' width='60' height='60' rx='16' fill='url(%23g)'/%3E%3Cg fill='none' stroke='%23fff' stroke-width='5' stroke-linecap='round' stroke-linejoin='round' transform='translate(11,11) scale(1.75)'%3E%3Cpath d='M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71'/%3E%3Cpath d='M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71'/%3E%3C/g%3E%3C/svg%3E" />
-<title>ICOPY — Copy ở đây. Dán ở kia.</title>
+<title>ICOPY — Drop anything. Sync everywhere.</title>
 <style>
   :root {
     --bg: #f6f9fc;
@@ -24,26 +26,24 @@
   body {
     margin: 0;
     min-height: 100vh;
-    display: grid;
-    place-items: center;
-    padding: 24px 16px;
+    padding: 0;
     font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", Roboto, sans-serif;
     color: var(--text);
     background:
-      radial-gradient(640px 420px at 8% 8%, rgba(37, 99, 235, 0.13), transparent 65%),
-      radial-gradient(640px 420px at 92% 14%, rgba(16, 185, 129, 0.14), transparent 65%),
-      var(--bg);
+      radial-gradient(520px 320px at 4% 0%, rgba(37, 99, 235, 0.06), transparent 65%),
+      radial-gradient(520px 320px at 96% 0%, rgba(16, 185, 129, 0.06), transparent 65%),
+      #f8fafc;
   }
   .shell {
     width: 100%;
-    max-width: 520px;
-    background: var(--card);
-    border: 1px solid var(--border);
-    border-radius: 26px;
-    padding: clamp(20px, 3vw, 36px);
-    box-shadow: var(--shadow);
-    backdrop-filter: blur(18px);
-    transition: max-width .2s ease;
+    min-height: 100vh;
+    background: transparent;
+    border: 0;
+    border-radius: 0;
+    padding: clamp(16px, 2.4vw, 24px);
+    box-shadow: none;
+    display: flex;
+    flex-direction: column;
   }
   .content-grid {
     display: grid;
@@ -62,34 +62,36 @@
   }
   /* Tablet: 640px - 1023px */
   @media (min-width: 640px) {
-    .shell { max-width: 780px; }
-    .hero h1 { font-size: clamp(28px, 3.6vw, 34px); }
-    .hero .devices { font-size: 15px; }
-    .box { padding: 18px 20px; }
+    .hero h1 { font-size: clamp(26px, 3.4vw, 32px); }
+    .hero .devices { font-size: 14.5px; }
+    .box { padding: 16px 18px; }
     .box-content { font-size: 15px; }
     .btn { padding: 11px 16px; font-size: 14px; }
   }
-  /* PC / Desktop: >= 1024px — centered & fits cleanly in 1 viewport */
+  /* PC / Desktop: >= 1024px — full-bleed native desktop app window */
   @media (min-width: 1024px) {
     body {
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      padding: 16px 20px;
+      display: block;
+      padding: 0;
       width: 100vw;
       height: 100vh;
       overflow: hidden;
     }
     .shell {
-      width: min(1060px, calc(100vw - 40px));
-      max-width: 1060px;
-      max-height: calc(100vh - 32px);
-      padding: 20px 26px 16px;
-      border-radius: 26px;
+      width: 100vw;
+      height: 100vh;
+      min-height: 0;
+      max-width: none;
+      max-height: none;
+      padding: 18px 24px 14px;
+      border-radius: 0;
+      border: 0;
+      box-shadow: none;
+      background: transparent;
       display: flex;
       flex-direction: column;
       overflow: hidden;
-      transform-origin: center center;
+      transform-origin: top left;
     }
     .topbar { margin-bottom: 8px; flex-shrink: 0; }
     .hero { margin-bottom: 10px; flex-shrink: 0; }
@@ -105,18 +107,18 @@
       overflow: hidden;
     }
     .left-col, .right-col { gap: 12px; min-height: 0; overflow: hidden; }
-    .left-col .box:first-child { flex-shrink: 0; }
-    .left-col .box:last-child {
+    .left-col .box.handoff { flex-shrink: 0; }
+    .left-col .box.clip-box {
       flex: 1;
       min-height: 0;
       display: flex;
       flex-direction: column;
       overflow: hidden;
     }
-    .left-col .box:last-child .box-head,
-    .left-col .box:last-child .box-content,
-    .left-col .box:last-child .box-actions { flex-shrink: 0; }
-    .left-col .box:last-child .box-actions { margin-top: auto; padding-top: 10px; }
+    .left-col .box.clip-box .box-head,
+    .left-col .box.clip-box .box-content,
+    .left-col .box.clip-box .box-actions { flex-shrink: 0; }
+    .left-col .box.clip-box .box-actions { margin-top: auto; padding-top: 10px; }
     .right-col .box {
       height: 100%;
       display: flex;
@@ -132,9 +134,9 @@
       max-height: 150px !important;
       width: auto;
       max-width: 100%;
-      align-self: flex-start;
+      align-self: center;
     }
-    .hist-list { flex: 1; min-height: 0; max-height: none; overflow-y: auto; }
+    .hist-list { flex: 1; min-height: 0; max-height: none !important; overflow-y: auto; }
     .hist-text { font-size: 13.5px; }
     .chips { margin: 12px 0 10px; flex-shrink: 0; }
     .chip { font-size: 13px; padding: 6px 14px; }
@@ -246,6 +248,14 @@
     background: var(--mint);
     box-shadow: 0 0 0 4px rgba(16, 185, 129, 0.22);
   }
+  @keyframes wifiWave {
+    0%, 100% { opacity: .25; }
+    45% { opacity: 1; }
+  }
+  .scanning .w-dot { animation: wifiWave 1.05s ease-in-out infinite 0s; }
+  .scanning .w-1 { animation: wifiWave 1.05s ease-in-out infinite .18s; }
+  .scanning .w-2 { animation: wifiWave 1.05s ease-in-out infinite .36s; }
+  .scanning { opacity: .92; pointer-events: none; }
   .box {
     background: #fff;
     border: 1px solid var(--border);
@@ -255,8 +265,8 @@
     box-shadow: 0 2px 8px rgba(15, 23, 42, 0.03);
   }
   .box.handoff {
-    background: linear-gradient(135deg, #eff6ff, #ecfdf5);
-    border-color: rgba(37, 99, 235, 0.16);
+    background: #fff;
+    border-color: var(--border);
   }
   .box-head {
     display: flex;
@@ -320,18 +330,20 @@
   .chips {
     display: flex;
     justify-content: center;
-    gap: 8px;
-    flex-wrap: wrap;
-    margin: 16px 0 14px;
+    align-items: center;
+    gap: 6px;
+    flex-wrap: nowrap;
+    margin: 14px 0 12px;
   }
   .chip {
     display: inline-flex;
     align-items: center;
-    gap: 7px;
-    padding: 8px 14px;
+    gap: 5px;
+    padding: 6px 10px;
     border-radius: 999px;
-    font-size: 13px;
+    font-size: clamp(11px, 2.6vw, 12.5px);
     font-weight: 600;
+    white-space: nowrap;
     background: var(--blue-soft);
     color: #1e3a8a;
   }
@@ -346,15 +358,22 @@
     display: flex;
     align-items: center;
     justify-content: space-between;
+    gap: 8px;
     padding-top: 12px;
     border-top: 1px solid var(--border);
     font-size: 12px;
     color: var(--muted);
   }
+  #peerCountText {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
   .link-btn {
     display: inline-flex;
     align-items: center;
-    gap: 6px;
+    gap: 5px;
     border: 0;
     background: none;
     color: var(--blue);
@@ -362,10 +381,20 @@
     font-size: 13px;
     font-weight: 600;
     cursor: pointer;
-    padding: 5px 8px;
-    border-radius: 8px;
+    padding: 5px 9px;
+    border-radius: 9px;
+    white-space: nowrap;
+    flex-shrink: 0;
+    transition: background .15s, color .15s;
   }
+  .link-btn svg { flex-shrink: 0; }
   .link-btn:hover { background: var(--blue-soft); }
+  .link-btn.link-danger { color: #e11d48; background: #fff1f2; }
+  .link-btn.link-danger:hover { background: #ffe4e6; color: #be123c; }
+  .link-btn.link-qr { color: #4f46e5; }
+  .link-btn.link-qr:hover { background: #eef2ff; color: #4338ca; }
+  .link-btn.link-settings { color: #059669; }
+  .link-btn.link-settings:hover { background: #ecfdf5; color: #047857; }
 
   /* Settings Drawer / Modal */
   .modal-bg {
@@ -384,16 +413,23 @@
     max-width: 460px;
     max-height: 86vh;
     overflow-y: auto;
+    overflow-x: hidden;
     background: #fff;
     border-radius: 22px;
     padding: 20px;
     box-shadow: 0 24px 60px rgba(15, 23, 42, 0.22);
   }
   .modal-head {
+    position: sticky;
+    top: -20px;
+    background: #fff;
+    z-index: 3;
     display: flex;
     align-items: center;
     justify-content: space-between;
-    margin-bottom: 14px;
+    padding: 14px 0 10px;
+    margin: -14px 0 12px;
+    border-bottom: 1px solid rgba(226, 232, 240, 0.7);
   }
   .modal-head h2 { margin: 0; font-size: 16px; }
   .sec { margin-bottom: 16px; padding-bottom: 14px; border-bottom: 1px solid var(--border); }
@@ -401,16 +437,28 @@
   .sec-title { font-size: 12px; font-weight: 700; color: var(--muted); margin-bottom: 8px; text-transform: uppercase; letter-spacing: .4px; }
   input, select {
     width: 100%;
-    padding: 9px 11px;
-    border-radius: 10px;
+    padding: 10px 12px;
+    border-radius: 12px;
     border: 1px solid var(--border);
     background: var(--surface);
+    color: var(--text);
     font: inherit;
-    font-size: 13px;
-    margin-bottom: 8px;
+    font-size: 13.5px;
+    margin-bottom: 10px;
     outline: none;
+    transition: border-color .15s, background .15s;
   }
   input:focus, select:focus { border-color: var(--blue); background: #fff; }
+  select {
+    appearance: none;
+    -webkit-appearance: none;
+    padding-right: 34px;
+    cursor: pointer;
+    font-weight: 600;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%2364748b' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'/%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: right 11px center;
+  }
   .mono {
     font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
     font-size: 11.5px;
@@ -422,15 +470,195 @@
     margin-bottom: 8px;
   }
   .row { display: flex; gap: 8px; }
+  .sec-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    margin-bottom: 8px;
+  }
+  .sec-head .sec-title { margin-bottom: 0; }
+  .scan-mini {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    border: 1px solid var(--border);
+    background: #fff;
+    color: var(--blue);
+    font: inherit;
+    font-size: 12px;
+    font-weight: 700;
+    padding: 5px 11px;
+    border-radius: 999px;
+    cursor: pointer;
+    white-space: nowrap;
+    transition: background .15s, border-color .15s;
+  }
+  .scan-mini:hover { background: var(--blue-soft); border-color: rgba(37,99,235,.35); }
+  .switch-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 10px 12px;
+    border-radius: 13px;
+    background: var(--surface);
+    cursor: pointer;
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--ink);
+  }
+  .switch-row input[type="checkbox"] {
+    appearance: none;
+    -webkit-appearance: none;
+    width: 40px;
+    height: 23px;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    border-radius: 999px;
+    background: #cbd5e1;
+    position: relative;
+    flex-shrink: 0;
+    cursor: pointer;
+    transition: background .18s;
+  }
+  .switch-row input[type="checkbox"]::after {
+    content: "";
+    position: absolute;
+    top: 3px;
+    left: 3px;
+    width: 17px;
+    height: 17px;
+    border-radius: 50%;
+    background: #fff;
+    box-shadow: 0 1px 3px rgba(15,23,42,.22);
+    transition: transform .18s;
+  }
+  .switch-row input[type="checkbox"]:checked { background: var(--blue); }
+  .switch-row input[type="checkbox"]:checked::after { transform: translateX(17px); }
+  .adv-details {
+    margin-top: 10px;
+    padding-top: 10px;
+    border-top: 1px solid var(--border);
+  }
+  .adv-details > summary {
+    font-size: 12.5px;
+    font-weight: 600;
+    color: var(--muted);
+    cursor: pointer;
+    list-style: none;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .adv-details > summary::-webkit-details-marker { display: none; }
+  .adv-details[open] > summary svg { transform: rotate(180deg); }
+  .adv-details > summary svg { transition: transform .18s ease; }
+  .adv-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 12px;
+    margin-bottom: 10px;
+  }
+  .adv-card:last-child { margin-bottom: 0; }
+  .adv-card-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    margin-bottom: 8px;
+  }
+  .adv-label {
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: .5px;
+    text-transform: uppercase;
+    color: var(--muted);
+  }
+  .adv-fp {
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-size: 11.5px;
+    color: #334155;
+    background: #fff;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 8px 10px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    margin-bottom: 8px;
+  }
+  .adv-status {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 12px;
+    color: #334155;
+    line-height: 1.4;
+    background: #fff;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 8px 10px;
+    margin-bottom: 8px;
+  }
+  .adv-dot {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: var(--mint);
+    flex-shrink: 0;
+  }
+  .adv-card input {
+    background: #fff;
+    font-size: 12.5px;
+    padding: 8px 10px;
+    margin-bottom: 8px;
+  }
+  .adv-btn-sm {
+    height: 34px;
+    padding: 0 12px;
+    font-size: 12.5px;
+    border-radius: 10px;
+  }
+  #appleList, #peersList {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    max-height: 210px;
+    overflow-y: auto;
+    overflow-x: hidden;
+    padding-right: 2px;
+  }
+  #appleList:not(:empty), #peersList:not(:empty) { margin-top: 6px; }
   .peer-row {
     display: flex;
     align-items: center;
     justify-content: space-between;
+    gap: 10px;
     padding: 8px 10px;
     border-radius: 10px;
     background: var(--surface);
-    margin-top: 6px;
     font-size: 12.5px;
+    min-width: 0;
+    flex-shrink: 0;
+  }
+  .peer-row > div:first-child {
+    min-width: 0;
+    flex: 1 1 auto;
+    overflow: hidden;
+  }
+  .peer-row strong {
+    display: block;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .peer-row > span:last-child,
+  .peer-row > button:last-child {
+    flex: 0 0 auto;
+    white-space: nowrap;
   }
   .hist-list {
     display: flex;
@@ -494,32 +722,245 @@
     z-index: 40;
   }
   .lightbox-bg.open { display: flex; }
+  .lightbox-stage {
+    position: relative;
+    width: 92vw;
+    height: 78vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+    touch-action: none;
+    user-select: none;
+    border-radius: 14px;
+    cursor: grab;
+  }
+  .lightbox-stage.dragging { cursor: grabbing; }
   .lightbox-img {
     max-width: 92vw;
-    max-height: 80vh;
+    max-height: 78vh;
     border-radius: 14px;
     box-shadow: 0 24px 60px rgba(0, 0, 0, 0.5);
     object-fit: contain;
     background: #fff;
+    transform-origin: center center;
+    will-change: transform;
+    pointer-events: none;
+  }
+  .video-stage {
+    width: min(94vw, 980px);
+    height: auto;
+    max-height: 74vh;
+    background: #000;
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    border-radius: 16px;
+    box-shadow: 0 24px 64px rgba(0, 0, 0, 0.6);
+  }
+  .lightbox-video {
+    width: 100%;
+    height: auto;
+    max-width: 100%;
+    max-height: 74vh;
+    display: block;
+    border-radius: 14px;
+    object-fit: contain;
+    background: #000;
+    outline: none !important;
+    transform-origin: center center;
+    will-change: transform;
+    transition: transform 0.16s ease;
+  }
+  .video-stage.dragging .lightbox-video {
+    transition: none;
+  }
+  .lightbox-video:focus {
+    outline: none !important;
+    box-shadow: none;
+  }
+  .lb-topbar {
+    width: min(94vw, 980px);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+  .lb-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    padding: 5px 6px;
+    border-radius: 999px;
+    background: rgba(15, 23, 42, 0.72);
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    backdrop-filter: blur(16px);
+    -webkit-backdrop-filter: blur(16px);
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.32);
+  }
+  .lb-icon-btn {
+    appearance: none;
+    border: 0;
+    background: transparent;
+    color: #f8fafc;
+    font: inherit;
+    font-size: 12.5px;
+    font-weight: 700;
+    height: 32px;
+    min-width: 32px;
+    padding: 0 8px;
+    border-radius: 999px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 5px;
+    cursor: pointer;
+    outline: none;
+    white-space: nowrap;
+    transition: background .14s ease, transform .1s ease;
+  }
+  .lb-icon-btn:hover { background: rgba(255, 255, 255, 0.14); }
+  .lb-icon-btn:active { transform: scale(0.95); }
+  .lb-icon-btn:focus-visible { box-shadow: 0 0 0 2px #60a5fa; }
+  .lb-icon-btn.primary {
+    background: linear-gradient(135deg, #2563EB, #1d4ed8);
+    color: #fff;
+    padding: 0 14px;
+  }
+  .lb-icon-btn.primary:hover { filter: brightness(1.08); }
+  .lb-icon-btn.close-btn {
+    background: rgba(255, 255, 255, 0.12);
+    width: 36px;
+    height: 36px;
+    padding: 0;
+  }
+  .lb-icon-btn.close-btn:hover { background: rgba(239, 68, 68, 0.85); }
+  .lb-sep {
+    width: 1px;
+    height: 16px;
+    background: rgba(255, 255, 255, 0.16);
+    margin: 0 2px;
+  }
+  .video-toolbar {
+    display: inline-flex;
+    flex-wrap: nowrap;
+    justify-content: center;
+    align-items: center;
+    gap: 6px;
+    max-width: 94vw;
+    padding: 6px 8px;
+    border-radius: 999px;
+    background: rgba(15, 23, 42, 0.72);
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    backdrop-filter: blur(16px);
+    -webkit-backdrop-filter: blur(16px);
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.36);
+  }
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
+    border: 1px solid rgba(255, 255, 255, 0.12);
+  }
+  .video-toolbar .btn {
+    flex: 0 0 auto;
+    white-space: nowrap;
+    padding: 8px 13px;
+    font-size: 13px;
+  }
+  .hist-vthumb {
+    position: relative;
+    width: 48px;
+    height: 48px;
+    border-radius: 10px;
+    overflow: hidden;
+    background: #0f172a;
+    flex-shrink: 0;
+    cursor: pointer;
+    border: 1px solid var(--border);
+  }
+  .hist-vthumb video {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    pointer-events: none;
+  }
+  .hist-vthumb .vplay {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: rgba(15, 23, 42, 0.35);
+    color: #fff;
+  }
+  .hist-fthumb {
+    width: 48px;
+    height: 48px;
+    border-radius: 10px;
+    background: linear-gradient(135deg, #eff6ff, #ecfdf5);
+    border: 1px solid rgba(37, 99, 235, 0.22);
+    color: #1d4ed8;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 2px;
+    font-size: 9.5px;
+    font-weight: 800;
+    letter-spacing: 0.3px;
+    flex-shrink: 0;
+    cursor: pointer;
   }
   .lightbox-bar {
     display: flex;
-    gap: 10px;
+    align-items: center;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .hist-view {
+    color: var(--ink);
+    background: #eef2ff;
+  }
+  .hist-view:hover { background: #e0e7ff; }
+  .text-modal-meta {
+    font-size: 12px;
+    color: var(--muted);
+    margin: -4px 0 10px;
+  }
+  .text-modal-body {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 14px 16px;
+    max-height: 60vh;
+    overflow-y: auto;
+    font-size: 13.5px;
+    line-height: 1.55;
+    color: var(--ink);
+    white-space: pre-wrap;
+    word-break: break-word;
+    user-select: text;
+    -webkit-user-select: text;
+    margin-bottom: 14px;
   }
   .hist-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
     border: 0;
-    background: #fff;
-    color: var(--blue);
+    background: #eff6ff;
+    color: #2563eb;
     font: inherit;
-    font-size: 12px;
-    font-weight: 600;
-    padding: 6px 10px;
-    border-radius: 9px;
+    width: 32px;
+    height: 32px;
+    padding: 0;
+    border-radius: 10px;
     cursor: pointer;
     flex-shrink: 0;
-    box-shadow: 0 1px 3px rgba(15, 23, 42, 0.08);
+    box-shadow: 0 1px 2px rgba(15, 23, 42, 0.06);
+    transition: background .15s, color .15s;
   }
-  .hist-btn:hover { background: var(--blue-soft); }
+  .hist-btn:hover { background: #dbeafe; color: #1d4ed8; }
+  .hist-btn.hist-view { color: #4f46e5; background: #eef2ff; }
+  .hist-btn.hist-view:hover { background: #e0e7ff; color: #4338ca; }
   .hist-del {
     border: 0;
     background: transparent;
@@ -550,6 +991,381 @@
     z-index: 30;
   }
   #toast.show { opacity: 1; transform: translate(-50%, 0); }
+  .topbar-right {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .acct-chip {
+    height: 36px;
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    padding: 0 14px;
+    border-radius: 999px;
+    border: 1px solid rgba(15, 23, 42, 0.09);
+    background: rgba(255, 255, 255, 0.88);
+    backdrop-filter: blur(8px);
+    color: var(--text);
+    font: inherit;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    box-shadow: 0 2px 8px rgba(15, 23, 42, 0.04);
+    transition: all .18s cubic-bezier(0.16, 1, 0.3, 1);
+  }
+  .acct-chip:hover {
+    border-color: rgba(37, 99, 235, 0.32);
+    background: #fff;
+    box-shadow: 0 4px 12px rgba(37, 99, 235, 0.1);
+    transform: translateY(-1px);
+  }
+  .acct-chip.locked { background: #fffbeb; border-color: rgba(217, 119, 6, 0.28); color: #b45309; }
+  .acct-chip.synced { background: linear-gradient(135deg, #eff6ff, #ecfdf5); border-color: rgba(16, 185, 129, 0.28); color: #0f766e; }
+  #accountChipText {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    line-height: 1;
+  }
+  #accountChipText svg {
+    display: block;
+    flex-shrink: 0;
+  }
+  .acct-avatar {
+    width: 21px;
+    height: 21px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, var(--blue), var(--mint));
+    color: #fff;
+    font-size: 11px;
+    font-weight: 700;
+    display: inline-grid;
+    place-items: center;
+  }
+  @keyframes modalPop {
+    from { opacity: 0; transform: scale(0.96) translateY(8px); }
+    to { opacity: 1; transform: scale(1) translateY(0); }
+  }
+  .modal-bg.open .acct-modal {
+    animation: modalPop .2s cubic-bezier(0.16, 1, 0.3, 1);
+  }
+  .acct-modal {
+    position: relative;
+    max-width: 416px;
+    padding: 28px 26px 22px;
+    border-radius: 26px;
+    border: 1px solid rgba(255, 255, 255, 0.9);
+    background:
+      radial-gradient(320px 180px at 15% 0%, rgba(37, 99, 235, 0.09), transparent 70%),
+      radial-gradient(280px 180px at 90% 0%, rgba(16, 185, 129, 0.09), transparent 70%),
+      #ffffff;
+    box-shadow: 0 28px 70px rgba(15, 23, 42, 0.18), 0 4px 16px rgba(15, 23, 42, 0.06);
+  }
+  .acct-close {
+    position: absolute;
+    top: 16px;
+    right: 16px;
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+    border: 0;
+    background: rgba(15, 23, 42, 0.05);
+    color: var(--muted);
+    display: grid;
+    place-items: center;
+    cursor: pointer;
+    transition: background .15s, color .15s;
+  }
+  .acct-close:hover { background: rgba(15, 23, 42, 0.1); color: var(--text); }
+  .acct-hero {
+    text-align: center;
+    margin-bottom: 20px;
+  }
+  .acct-emblem {
+    width: 54px;
+    height: 54px;
+    border-radius: 17px;
+    margin: 0 auto 14px;
+    background: linear-gradient(135deg, var(--blue), var(--mint));
+    color: #fff;
+    display: grid;
+    place-items: center;
+    box-shadow: 0 12px 26px rgba(37, 99, 235, 0.24);
+  }
+  .acct-hero h2 {
+    margin: 0 0 6px;
+    font-size: 21px;
+    font-weight: 800;
+    letter-spacing: -0.02em;
+    color: var(--text);
+  }
+  .acct-hero p {
+    margin: 0;
+    font-size: 13.5px;
+    color: var(--muted);
+    line-height: 1.5;
+  }
+  .trust-pills {
+    display: flex;
+    justify-content: center;
+    gap: 6px;
+    flex-wrap: wrap;
+    margin-top: 12px;
+  }
+  .trust-pill {
+    font-size: 11px;
+    font-weight: 600;
+    padding: 4px 10px;
+    border-radius: 999px;
+    background: rgba(241, 245, 249, 0.9);
+    color: #334155;
+    border: 1px solid rgba(15, 23, 42, 0.06);
+  }
+  .oauth-stack {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+  .oauth-btn {
+    width: 100%;
+    height: 46px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    padding: 0 16px;
+    border-radius: 14px;
+    font: inherit;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: transform .12s, box-shadow .16s, background .15s, border-color .15s;
+  }
+  .oauth-btn:hover { transform: translateY(-1px); }
+  .oauth-btn:active { transform: scale(0.985); }
+  .oauth-apple {
+    background: #111827;
+    color: #fff;
+    border: 1px solid #111827;
+    box-shadow: 0 4px 12px rgba(17, 24, 39, 0.16);
+  }
+  .oauth-apple:hover { background: #000; box-shadow: 0 6px 16px rgba(17, 24, 39, 0.22); }
+  .oauth-google {
+    background: #fff;
+    color: #0f172a;
+    border: 1px solid #e2e8f0;
+    box-shadow: 0 2px 6px rgba(15, 23, 42, 0.04);
+  }
+  .oauth-google:hover { background: #f8fafc; border-color: #cbd5e1; box-shadow: 0 4px 12px rgba(15, 23, 42, 0.07); }
+  .oauth-github {
+    background: #f1f5f9;
+    color: #0f172a;
+    border: 1px solid #e2e8f0;
+  }
+  .oauth-github:hover { background: #e2e8f0; border-color: #cbd5e1; }
+  .acct-divider {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin: 16px 0 12px;
+    font-size: 11.5px;
+    font-weight: 600;
+    color: #94a3b8;
+  }
+  .acct-divider::before, .acct-divider::after {
+    content: "";
+    flex: 1;
+    height: 1px;
+    background: rgba(15, 23, 42, 0.08);
+  }
+  .acct-ghost {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    width: 100%;
+    height: 42px;
+    border-radius: 13px;
+    border: 1px dashed rgba(37, 99, 235, 0.28);
+    background: rgba(239, 246, 255, 0.45);
+    color: #1d4ed8;
+    font: inherit;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background .15s, border-color .15s;
+  }
+  .acct-ghost:hover { background: rgba(239, 246, 255, 0.9); border-color: rgba(37, 99, 235, 0.45); }
+  .acct-foot {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-top: 16px;
+    padding-top: 12px;
+    border-top: 1px solid rgba(15, 23, 42, 0.06);
+    font-size: 11.5px;
+    color: var(--muted);
+  }
+  .acct-foot a, .acct-foot button {
+    border: 0;
+    background: none;
+    padding: 0;
+    font: inherit;
+    color: var(--muted);
+    text-decoration: none;
+    cursor: pointer;
+  }
+  .acct-foot a:hover, .acct-foot button:hover { color: var(--blue); }
+  .selfhost-box {
+    display: none;
+    margin-top: 12px;
+    padding: 10px;
+    border-radius: 14px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+  }
+  .selfhost-box.open { display: flex; gap: 8px; align-items: center; }
+  .rk-box {
+    background: linear-gradient(135deg, #eff6ff, #ecfdf5);
+    border: 1px solid rgba(37, 99, 235, 0.22);
+    border-radius: 14px;
+    padding: 14px;
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-size: 13px;
+    font-weight: 700;
+    letter-spacing: 0.6px;
+    word-break: break-all;
+    color: #0f172a;
+    margin: 10px 0;
+  }
+  .seg-group {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 6px;
+    background: var(--surface);
+    padding: 4px;
+    border-radius: 12px;
+    margin: 8px 0 12px;
+  }
+  .seg-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 5px;
+    border: 0;
+    outline: none;
+    background: transparent;
+    color: var(--muted);
+    font: inherit;
+    font-size: 13px;
+    font-weight: 600;
+    padding: 8px 6px;
+    border-radius: 9px;
+    cursor: pointer;
+    transition: all .15s;
+  }
+  .seg-btn:focus-visible { box-shadow: 0 0 0 2px rgba(37, 99, 235, 0.35); }
+  .seg-btn.active { background: #fff; color: var(--blue); box-shadow: 0 2px 6px rgba(15, 23, 42, 0.08); }
+  .profile-card {
+    text-align: center;
+    padding: 6px 0 18px;
+  }
+  .profile-avatar {
+    width: 60px;
+    height: 60px;
+    border-radius: 50%;
+    margin: 0 auto 12px;
+    background: linear-gradient(135deg, var(--blue), var(--mint));
+    color: #fff;
+    font-size: 24px;
+    font-weight: 800;
+    display: grid;
+    place-items: center;
+    box-shadow: 0 12px 26px rgba(37, 99, 235, 0.22);
+  }
+  .profile-email {
+    font-size: 16.5px;
+    font-weight: 700;
+    color: var(--text);
+    margin-bottom: 6px;
+    word-break: break-all;
+  }
+  .relay-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 4px 12px;
+    border-radius: 999px;
+    font-size: 12px;
+    font-weight: 600;
+    background: var(--mint-soft);
+    color: #047857;
+  }
+  .relay-badge .rdot {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: var(--mint);
+  }
+  .relay-badge.off { background: #f1f5f9; color: var(--muted); }
+  .relay-badge.off .rdot { background: #94a3b8; }
+  .manage-actions {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 9px;
+    margin: 14px 0 6px;
+  }
+  .manage-btn {
+    height: 42px;
+    border-radius: 13px;
+    border: 1px solid rgba(15, 23, 42, 0.08);
+    background: #fff;
+    color: var(--text);
+    font: inherit;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    box-shadow: 0 2px 6px rgba(15, 23, 42, 0.04);
+    transition: all .15s;
+  }
+  .manage-btn:hover { background: #f8fafc; border-color: rgba(37, 99, 235, 0.28); }
+  .danger-toggle {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 5px;
+    margin: 14px auto 0;
+    border: 0;
+    background: none;
+    color: #94a3b8;
+    font: inherit;
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+    padding: 4px 8px;
+  }
+  .danger-toggle:hover { color: var(--danger); }
+  .peer-badges { display: inline-flex; gap: 5px; margin-left: 8px; }
+  .p-badge {
+    font-size: 10.5px;
+    font-weight: 700;
+    padding: 2px 7px;
+    border-radius: 999px;
+  }
+  .p-badge.lan { background: var(--mint-soft); color: #047857; }
+  .p-badge.cloud { background: #e0f2fe; color: #0369a1; }
+  .danger-zone {
+    margin-top: 14px;
+    padding: 12px;
+    border-radius: 14px;
+    background: #fef2f2;
+    border: 1px solid rgba(239, 68, 68, 0.2);
+  }
 </style>
 </head>
 <body>
@@ -564,7 +1380,12 @@
       </div>
       <span>ICOPY</span>
     </div>
-    <div class="lang-switch" id="langSwitch"></div>
+    <div class="topbar-right">
+      <button class="acct-chip" id="accountChip" style="display:none" onclick="openAccountModal()">
+        <span id="accountChipText"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg> Sign in</span>
+      </button>
+      <div class="lang-switch" id="langSwitch"></div>
+    </div>
   </div>
 
   <div class="hero">
@@ -579,6 +1400,42 @@
 
   <div class="content-grid">
     <div class="left-col">
+      <!-- Latest Clipboard Box (Primary — matches Android & Mac layout) -->
+      <div class="box clip-box">
+        <div class="box-head">
+          <span data-i18n="latest_clip"></span>
+          <span id="clipKind">—</span>
+        </div>
+        <div class="box-content empty" id="clipValue" data-i18n="no_clip"></div>
+        <img id="clipImg" alt="Clipboard preview" onclick="openImageZoom(state?.live?.latest_clipboard_id, this.src)" style="display:none;max-width:100%;max-height:220px;border-radius:12px;border:1px solid var(--border);margin:8px auto 0;object-fit:contain;background:#fff;cursor:zoom-in" />
+        <video id="clipVideo" controls playsinline style="display:none;max-width:100%;max-height:220px;border-radius:12px;border:1px solid var(--border);margin:8px auto 0;background:#000"></video>
+        <div id="sendProgressWrap" style="display:none;margin-top:8px;padding:8px 10px;border-radius:12px;background:var(--surface);border:1px solid var(--border);max-height:220px;overflow-y:auto">
+          <div id="transferJobsHeader" style="display:none;align-items:center;justify-content:space-between;gap:8px;font-size:11px;font-weight:700;color:var(--muted);margin-bottom:6px;padding-bottom:5px;border-bottom:1px solid var(--border)">
+            <span id="transferJobsTitle"></span>
+            <button type="button" class="link-btn" style="padding:2px 6px;font-size:11px;color:#dc2626" onclick="cancelActiveUpload()">
+              <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+              <span id="cancelAllTransfersLbl"></span>
+            </button>
+          </div>
+          <div id="transferJobsList" style="display:flex;flex-direction:column;gap:7px"></div>
+        </div>
+        <input id="mediaFileInput" type="file" multiple style="display:none" onchange="uploadMediaFiles(this.files); this.value='';" />
+        <div class="box-actions">
+          <button class="btn btn-soft" style="white-space:nowrap" onclick="copyLatestClip()">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+            <span data-i18n="copy_btn"></span>
+          </button>
+          <button class="btn btn-primary" id="sendMediaBtn" title="Gửi File / Ảnh / Video" style="white-space:nowrap" onclick="document.getElementById('mediaFileInput').click()">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0"><path d="M21.44 11.05l-9.19 9.19a6 6 0 0 1-8.49-8.49l9.19-9.19a4 4 0 0 1 5.66 5.66l-9.2 9.19a2 2 0 0 1-2.83-2.83l8.49-8.48"/></svg>
+            <span class="btn-lbl" id="sendMediaBtnLbl">Send file</span>
+          </button>
+          <button class="btn btn-mint" style="white-space:nowrap" onclick="openSettings()">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0"><rect x="5" y="2" width="14" height="20" rx="2"/><line x1="12" y1="18" x2="12.01" y2="18"/></svg>
+            <span data-i18n="connect_btn"></span>
+          </button>
+        </div>
+      </div>
+
       <!-- Safari Handoff Box -->
       <div class="box handoff">
         <div class="box-head">
@@ -597,26 +1454,6 @@
           </button>
         </div>
       </div>
-
-      <!-- Latest Clipboard Box -->
-      <div class="box">
-        <div class="box-head">
-          <span data-i18n="latest_clip"></span>
-          <span id="clipKind">—</span>
-        </div>
-        <div class="box-content empty" id="clipValue" data-i18n="no_clip"></div>
-        <img id="clipImg" alt="Clipboard preview" onclick="openImageZoom(state?.live?.latest_clipboard_id, this.src)" style="display:none;max-width:100%;max-height:220px;border-radius:12px;border:1px solid var(--border);margin-top:8px;object-fit:contain;background:#fff;cursor:zoom-in" />
-        <div class="box-actions">
-          <button class="btn btn-soft" onclick="copyLatestClip()">
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
-            <span data-i18n="copy_btn"></span>
-          </button>
-          <button class="btn btn-mint" onclick="openSettings()">
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="2" width="14" height="20" rx="2"/><line x1="12" y1="18" x2="12.01" y2="18"/></svg>
-            <span data-i18n="connect_btn"></span>
-          </button>
-        </div>
-      </div>
     </div>
 
     <div class="right-col">
@@ -624,7 +1461,7 @@
       <div class="box">
         <div class="box-head">
           <span data-i18n="history_title"></span>
-          <button class="link-btn" style="padding:2px 6px;font-size:12px" onclick="clearHistory()">
+          <button id="clearHistoryBtn" class="link-btn link-danger" style="display:none;padding:3px 7px;font-size:12px" onclick="clearHistory()">
             <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6"/><path d="M14 11v6"/></svg>
             <span data-i18n="clear_history"></span>
           </button>
@@ -653,88 +1490,306 @@
 
   <div class="footer">
     <span id="peerCountText">—</span>
-    <button class="link-btn" onclick="openSettings()">
-      <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
-      <span data-i18n="settings_btn"></span>
-    </button>
+    <div style="display:inline-flex;align-items:center;gap:6px;flex-shrink:0">
+      <button class="link-btn link-qr" title="Chia sẻ Web (QR)" onclick="openWebShareModal()">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><path d="M14 14h3v3h-3zM18 18h3v3h-3zM14 20h2"/></svg>
+        <span class="btn-lbl" id="webShareBtnLbl">Web QR</span>
+      </button>
+      <button class="link-btn link-settings" onclick="openSettings()">
+        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+        <span data-i18n="settings_btn"></span>
+      </button>
+    </div>
   </div>
 </main>
 
-<!-- Settings Modal (all technical options tucked cleanly here) -->
+<!-- Settings Modal (clean, minimal, zero dev clutter) -->
 <div class="modal-bg" id="settingsModal" onclick="if(event.target===this) closeSettings()">
-  <div class="modal">
+  <div class="modal" style="max-width:450px">
     <div class="modal-head">
       <h2 data-i18n="settings_title"></h2>
-      <button class="link-btn" onclick="closeSettings()" data-i18n="close_btn"></button>
+      <button class="link-btn" onclick="closeSettings()"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg><span data-i18n="close_btn"></span></button>
     </div>
 
+    <!-- 1. Paired Devices -->
     <div class="sec">
-      <div class="sec-title" data-i18n="sec_apple"></div>
-      <div class="mono" id="contInfo">—</div>
-      <div class="row" style="margin-bottom:8px">
-        <button class="btn btn-primary" onclick="scanApple()">
-          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.55a11 11 0 0 1 14.08 0"/><path d="M8.53 16.11a6 6 0 0 1 6.95 0"/><line x1="12" y1="20" x2="12.01" y2="20"/></svg>
-          <span data-i18n="scan_apple"></span>
-        </button>
-        <button class="btn btn-soft" onclick="advertiseBle()">
-          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6.5 6.5 17.5 17.5 12 23 12 1 17.5 6.5 6.5 17.5"/></svg>
-          <span data-i18n="ble_btn"></span>
+      <div class="sec-head">
+        <div class="sec-title" id="pairedSecTitle">Thiết bị đã ghép</div>
+      </div>
+      <div id="peersList"></div>
+    </div>
+
+    <!-- 2. Nearby Devices (1-click Connect) -->
+    <div class="sec">
+      <div class="sec-head">
+        <div class="sec-title" id="nearbySecTitle">Máy gần đây</div>
+        <button class="scan-mini" id="scanBtn" onclick="scanApple()">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path class="w-2" d="M5 12.55a11 11 0 0 1 14.08 0"/><path class="w-1" d="M8.53 16.11a6 6 0 0 1 6.95 0"/><line class="w-dot" x1="12" y1="20" x2="12.01" y2="20"/></svg>
+          <span id="scanBtnLabel">Quét lại</span>
         </button>
       </div>
       <div id="appleList"></div>
-      <details style="margin-top:8px">
-        <summary style="font-size:12px;color:var(--muted);cursor:pointer" data-i18n="keys_summary"></summary>
-        <div style="margin-top:8px">
-          <input id="irkInput" placeholder="BLE IRK (32 hex)" />
-          <input id="keyInput" placeholder="Handoff Key (32/64 hex)" />
-          <div class="row">
-            <button class="btn btn-soft" onclick="importKeys()" data-i18n="save_keys"></button>
-            <button class="btn btn-soft" onclick="keygen()" data-i18n="keygen_btn"></button>
+    </div>
+
+    <!-- 3. Quick 6-Digit PIN -->
+    <div class="sec">
+      <button class="btn btn-primary" style="width:100%" onclick="startPin()">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+        <span data-i18n="show_pin_btn"></span>
+      </button>
+      <div id="pinDisplay" style="display:none;text-align:center;background:var(--blue-soft);border-radius:14px;padding:12px;margin-top:10px">
+        <div style="font-size:12px;color:var(--muted)" data-i18n="pin_hint"></div>
+        <div id="pinValue" style="font-size:32px;font-weight:800;letter-spacing:6px;color:var(--blue);margin-top:4px">000 000</div>
+      </div>
+      <details style="margin-top:10px">
+        <summary style="font-size:12.5px;font-weight:600;color:var(--blue);cursor:pointer;text-align:center" id="manualPinSummary">Nhập IP &amp; mã 6 số thủ công</summary>
+        <div style="margin-top:10px">
+          <div class="row" style="margin-bottom:8px">
+            <input id="pinIp" placeholder="IP (vd: 192.168.1.10)" style="margin-bottom:0" />
+            <input id="pinCode" placeholder="Mã 6 số" maxlength="7" inputmode="numeric" style="margin-bottom:0;max-width:120px;text-align:center;font-weight:700;letter-spacing:2px" />
           </div>
+          <button class="btn btn-mint" style="width:100%" onclick="connectPin()">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg>
+            <span data-i18n="pair_btn"></span>
+          </button>
         </div>
       </details>
     </div>
 
-    <div class="sec">
-      <div class="sec-title" data-i18n="sec_pair"></div>
-      <div class="row" style="margin-bottom:10px">
-        <button class="btn btn-primary" onclick="startPin()">
-          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
-          <span data-i18n="show_pin_btn"></span>
-        </button>
-        <button class="btn btn-soft" onclick="scanLan()">
-          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
-          <span data-i18n="scan_lan_btn"></span>
-        </button>
-      </div>
-      <div id="pinDisplay" style="display:none;text-align:center;background:var(--blue-soft);border-radius:14px;padding:12px;margin-bottom:10px">
-        <div style="font-size:12px;color:var(--muted)" data-i18n="pin_hint"></div>
-        <div id="pinValue" style="font-size:32px;font-weight:800;letter-spacing:6px;color:var(--blue);margin-top:4px">000 000</div>
-      </div>
-      <div id="lanList" style="margin-bottom:8px"></div>
-      <div class="row" style="margin-bottom:8px">
-        <input id="pinIp" placeholder="IP (vd: 192.168.1.10)" style="margin-bottom:0" />
-        <input id="pinCode" placeholder="PIN 6 số" maxlength="7" inputmode="numeric" style="margin-bottom:0;max-width:130px;text-align:center;font-weight:700;letter-spacing:2px" />
-      </div>
-      <button class="btn btn-mint" style="width:100%;margin-bottom:8px" onclick="connectPin()">
-        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg>
-        <span data-i18n="pair_btn"></span>
-      </button>
-      <div id="peersList"></div>
-      <details style="margin-top:10px">
-        <summary style="font-size:12px;color:var(--muted);cursor:pointer" data-i18n="manual_pair_summary"></summary>
-        <div style="margin-top:8px">
-          <div class="mono" id="myFp">—</div>
-          <div class="row" style="margin-bottom:8px">
-            <button class="btn btn-soft" onclick="copyText('myFp')" data-i18n="copy_sha"></button>
-            <button class="btn btn-soft" onclick="copyCode()" data-i18n="copy_code"></button>
-          </div>
-          <input id="pairCode" placeholder="Pairing code" />
-          <input id="pairFp" placeholder="SHA-256" />
-          <button class="btn btn-soft" style="width:100%" onclick="pairDevice()" data-i18n="pair_btn"></button>
-        </div>
-      </details>
+    <!-- 4. Quick Save Toggle -->
+    <div class="sec" style="border-top:0;padding-top:4px">
+      <label class="switch-row">
+        <span id="quickSaveLbl">Tự lưu tệp &amp; video vào Downloads/ICOPY</span>
+        <input type="checkbox" id="quickSaveCheck" onchange="toggleQuickSave(this.checked)" checked />
+      </label>
     </div>
+
+    <!-- 5. QR Pairing, Offline Direct Wi-Fi QR & Advanced (each opens a clean dedicated popup) -->
+    <div style="margin-top:8px;padding-top:8px;border-top:1px solid var(--border);display:flex;flex-direction:column;gap:8px">
+      <button type="button" class="btn btn-soft" style="width:100%;justify-content:space-between;padding:10px 14px" onclick="openPairQrModal()">
+        <span style="display:inline-flex;align-items:center;gap:8px">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><path d="M14 14h3v3h-3zM20 14v3h-3M14 20h6"/></svg>
+          <span class="btn-lbl" id="pairQrBtnLbl">Ghép bằng mã QR</span>
+        </span>
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg>
+      </button>
+      <button type="button" class="btn btn-soft" style="width:100%;justify-content:space-between;padding:10px 14px" onclick="openDirectWifiModal()">
+        <span style="display:inline-flex;align-items:center;gap:8px">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.55a11 11 0 0 1 14.08 0"/><path d="M1.42 9a16 16 0 0 1 21.16 0"/><path d="M8.53 16.11a6 6 0 0 1 6.95 0"/><line x1="12" y1="20" x2="12.01" y2="20"/></svg>
+          <span class="btn-lbl" id="directWifiBtnLbl">Phát Wi-Fi Trực tiếp (QR)</span>
+        </span>
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg>
+      </button>
+      <button type="button" class="btn btn-soft" style="width:100%;justify-content:space-between;padding:10px 14px" id="advancedSecSummary" onclick="openAdvancedModal()">
+        <span style="display:inline-flex;align-items:center;gap:8px">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="4" y1="21" x2="4" y2="14"/><line x1="4" y1="10" x2="4" y2="3"/><line x1="12" y1="21" x2="12" y2="12"/><line x1="12" y1="8" x2="12" y2="3"/><line x1="20" y1="21" x2="20" y2="16"/><line x1="20" y1="12" x2="20" y2="3"/><line x1="1" y1="14" x2="7" y2="14"/><line x1="9" y1="8" x2="15" y2="8"/><line x1="17" y1="16" x2="23" y2="16"/></svg>
+          <span class="btn-lbl" id="advancedBtnLbl">Nâng cao</span>
+        </span>
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg>
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- Pair via QR Code Modal -->
+<div class="modal-bg" id="pairQrModal" style="z-index:37" onclick="if(event.target===this) closePairQrModal()">
+  <div class="modal" style="max-width:410px">
+    <div class="modal-head">
+      <h2 id="pairQrModalTitle">Ghép nối bằng mã QR</h2>
+      <button class="link-btn" onclick="closePairQrModal()"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg><span data-i18n="close_btn"></span></button>
+    </div>
+    <p id="pairQrModalDesc" style="margin:0 0 12px;font-size:13px;color:var(--muted);line-height:1.45"></p>
+    <div style="text-align:center;padding:14px;border-radius:16px;background:var(--surface);border:1px solid var(--border);margin-bottom:12px">
+      <div id="pairQrSvgBox" style="width:196px;height:196px;margin:0 auto 10px;background:#fff;padding:8px;border-radius:12px;border:1px solid var(--border);display:flex;align-items:center;justify-content:center"></div>
+      <div id="pairQrPinText" style="font-size:24px;font-weight:800;letter-spacing:6px;color:var(--blue);font-family:ui-monospace,SFMono-Regular,Menlo,monospace"></div>
+      <div id="pairQrMetaText" style="font-size:12px;color:var(--muted);margin-top:4px"></div>
+      <div style="display:flex;gap:8px;margin-top:10px">
+        <button type="button" class="btn btn-soft" style="flex:1" onclick="refreshPairQr()">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/></svg>
+          <span class="btn-lbl" id="pairQrRefreshLbl">Làm mới QR</span>
+        </button>
+        <button type="button" class="btn btn-soft" style="flex:1" onclick="copyPairQrLink()">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+          <span class="btn-lbl" id="pairQrCopyLbl">Sao chép link</span>
+        </button>
+      </div>
+    </div>
+    <div style="display:flex;gap:8px">
+      <input id="pairQrPasteInput" type="text" placeholder="icopy://pair?..." style="flex:1;padding:9px 11px;border-radius:10px;border:1px solid var(--border);font-size:13px" />
+      <button type="button" class="btn btn-primary" onclick="submitPairQrPayload()">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg>
+        <span class="btn-lbl" id="pairQrConnectLbl">Ghép</span>
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- Direct Wi-Fi Offline Hotspot Modal (Windows SoftAP / macOS AWDL & Sharing QR) -->
+<div class="modal-bg" id="directWifiModal" style="z-index:36" onclick="if(event.target===this) closeDirectWifiModal()">
+  <div class="modal" style="max-width:420px">
+    <div class="modal-head">
+      <h2 id="directWifiModalTitle">Phát Wi-Fi Trực tiếp (QR)</h2>
+      <button class="link-btn" onclick="closeDirectWifiModal()"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg><span data-i18n="close_btn"></span></button>
+    </div>
+    <div id="directWifiAwdlBadge" style="display:none;margin-bottom:10px;padding:9px 12px;border-radius:12px;background:#ecfdf5;border:1px solid #a7f3d0;color:#047857;font-size:12.5px;font-weight:600"></div>
+    <p id="directWifiDesc" style="margin:0 0 12px;font-size:13px;color:var(--muted);line-height:1.45"></p>
+    <div id="directWifiMacForm" style="display:none;margin-bottom:12px">
+      <div style="display:flex;flex-direction:column;gap:8px">
+        <input id="dwSsidInput" type="text" placeholder="Tên Wi-Fi (SSID)" style="width:100%;padding:10px 12px;border-radius:10px;border:1px solid var(--border);font-size:13.5px" />
+        <input id="dwPassInput" type="text" placeholder="Mật khẩu Wi-Fi" style="width:100%;padding:10px 12px;border-radius:10px;border:1px solid var(--border);font-size:13.5px" />
+        <div style="display:flex;gap:8px">
+          <button type="button" class="btn btn-soft" style="flex:1" onclick="startDirectWifi(false)">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09"/></svg>
+            <span class="btn-lbl" id="dwOpenSharingLbl">Mở Chia sẻ Wi-Fi</span>
+          </button>
+          <button type="button" class="btn btn-primary" style="flex:1" onclick="startDirectWifi(true)">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg>
+            <span class="btn-lbl" id="dwGenQrLbl">Tạo mã QR</span>
+          </button>
+        </div>
+      </div>
+    </div>
+    <div id="directWifiWinActions" style="display:none;margin-bottom:12px">
+      <button type="button" class="btn btn-primary" style="width:100%" id="dwStartWinBtn" onclick="startDirectWifi(false)">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.55a11 11 0 0 1 14.08 0"/><path d="M8.53 16.11a6 6 0 0 1 6.95 0"/><line x1="12" y1="20" x2="12.01" y2="20"/></svg>
+        <span class="btn-lbl" id="dwStartWinLbl">Bật Wi-Fi Trực tiếp (Không cần Router)</span>
+      </button>
+    </div>
+    <div id="directWifiQrBox" style="display:none;text-align:center;padding:14px;border-radius:16px;background:var(--surface);border:1px solid var(--border)">
+      <div id="directWifiQrSvg" style="width:190px;height:190px;margin:0 auto 10px;background:#fff;padding:8px;border-radius:12px;border:1px solid var(--border)"></div>
+      <div style="font-size:13px;font-weight:700;color:var(--ink)" id="dwCredSsid"></div>
+      <div style="font-size:12.5px;color:var(--muted);margin:2px 0 10px" id="dwCredPass"></div>
+      <div style="display:flex;gap:8px">
+        <button type="button" class="btn btn-soft" style="flex:1" onclick="copyDirectWifiPass()">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+          <span class="btn-lbl" id="dwCopyPassLbl">Sao chép mật khẩu</span>
+        </button>
+        <button type="button" class="btn btn-soft" style="flex:1;color:#dc2626" onclick="stopDirectWifi()">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+          <span class="btn-lbl" id="dwStopLbl">Tắt điểm phát</span>
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Dedicated Advanced Settings Popup Modal -->
+<div class="modal-bg" id="advancedModal" style="z-index:35" onclick="if(event.target===this) closeAdvancedModal()">
+  <div class="modal" style="max-width:440px">
+    <div class="modal-head">
+      <h2 id="advancedModalTitle">Nâng cao</h2>
+      <button class="link-btn" onclick="closeAdvancedModal()">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+        <span data-i18n="close_btn"></span>
+      </button>
+    </div>
+
+    <div class="seg-group" style="grid-template-columns:1fr 1fr;margin:0 0 12px">
+      <button type="button" class="seg-btn active" id="advTabPair" onclick="setAdvTab('pair')">
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+        <span class="btn-lbl" id="advTabPairLbl">Mã &amp; Ghép</span>
+      </button>
+      <button type="button" class="seg-btn" id="advTabCont" onclick="setAdvTab('cont')">
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6.5 6.5 17.5 17.5 12 23 12 1 17.5 6.5 6.5 17.5"/></svg>
+        <span class="btn-lbl" id="advTabContLbl">Continuity</span>
+      </button>
+    </div>
+
+    <!-- Tab 1: Device Fingerprint & Manual Pairing -->
+    <div id="advPanePair">
+      <div class="adv-card">
+        <div class="adv-card-head">
+          <span class="adv-label" id="advMyIdLbl">Mã định danh máy này</span>
+        </div>
+        <div class="adv-fp" id="myFp" title="SHA-256">—</div>
+        <div class="row">
+          <button class="btn btn-soft adv-btn-sm" onclick="copyText('myFp')">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+            <span data-i18n="copy_sha"></span>
+          </button>
+          <button class="btn btn-soft adv-btn-sm" onclick="copyCode()">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><path d="M14 14h3v3h-3z"/></svg>
+            <span data-i18n="copy_code"></span>
+          </button>
+        </div>
+      </div>
+
+      <div class="adv-card">
+        <div class="adv-card-head">
+          <span class="adv-label" id="advManualPairLbl">Ghép thủ công bằng SHA-256</span>
+        </div>
+        <input id="pairCode" placeholder="Mã ghép" />
+        <input id="pairFp" placeholder="SHA-256 Fingerprint" />
+        <button class="btn btn-primary adv-btn-sm" style="width:100%" onclick="pairDevice()">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg>
+          <span data-i18n="pair_btn"></span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Tab 2: Apple Continuity BLE & Keys -->
+    <div id="advPaneCont" style="display:none">
+      <div class="adv-card">
+        <div class="adv-card-head">
+          <span class="adv-label">Apple Continuity BLE</span>
+          <button class="scan-mini" type="button" onclick="advertiseBle()">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6.5 6.5 17.5 17.5 12 23 12 1 17.5 6.5 6.5 17.5"/></svg>
+            <span data-i18n="ble_btn"></span>
+          </button>
+        </div>
+        <div class="adv-status">
+          <span class="adv-dot"></span>
+          <span id="contInfo">—</span>
+        </div>
+      </div>
+
+      <div class="adv-card">
+        <div class="adv-card-head">
+          <span class="adv-label" id="advKeysLbl">Khóa mã hóa (IRK / AES)</span>
+        </div>
+        <input id="irkInput" placeholder="BLE IRK (32 hex)" />
+        <input id="keyInput" placeholder="Handoff Key (32/64 hex)" />
+        <div class="row">
+          <button class="btn btn-primary adv-btn-sm" onclick="importKeys()">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/><polyline points="7 3 7 8 15 8"/></svg>
+            <span data-i18n="save_keys"></span>
+          </button>
+          <button class="btn btn-soft adv-btn-sm" onclick="keygen()">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0"><path d="M21 2l-2 2m-7.61 7.61a5.5 5.5 0 1 1-7.778 7.778 5.5 5.5 0 0 1 7.777-7.777zm0 0L15.5 7.5m0 0l3 3L22 7l-3-3m-3.5 3.5L19 4"/></svg>
+            <span data-i18n="keygen_btn"></span>
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Auto-Popup Pairing Modal (1-Tap Accept/Decline OR Manual 6-Digit PIN) -->
+<div class="modal-bg" id="autoPinModal">
+  <div class="modal" style="max-width:400px;text-align:center">
+    <div style="width:48px;height:48px;border-radius:14px;background:linear-gradient(135deg,var(--blue),var(--mint));color:#fff;display:grid;place-items:center;margin:0 auto 12px;box-shadow:0 8px 20px rgba(37,99,235,.25)">
+      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg>
+    </div>
+    <h2 id="autoPinTitle" style="margin:0 0 6px;font-size:19px">Connection request</h2>
+    <p id="autoPinDesc" style="margin:0 0 14px;font-size:13.5px;color:var(--muted);line-height:1.45"></p>
+    <div id="autoPinDigitsBox" style="background:linear-gradient(135deg,#eff6ff,#ecfdf5);border:1px solid rgba(37,99,235,.22);border-radius:16px;padding:16px 12px;margin-bottom:10px">
+      <div id="autoPinDigits" style="font-size:36px;font-weight:800;letter-spacing:8px;color:var(--blue);font-family:ui-monospace,SFMono-Regular,Menlo,monospace"></div>
+    </div>
+    <div id="autoPinExpire" style="font-size:12px;color:var(--muted);margin-bottom:14px"></div>
+    <div id="autoPinApprovalBtns" class="row" style="display:none;gap:10px">
+      <button class="btn btn-soft" style="flex:1" onclick="respondPairRequest(false)">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+        <span class="btn-lbl" id="pairDeclineLbl">Decline</span>
+      </button>
+      <button class="btn btn-primary" style="flex:1" onclick="respondPairRequest(true)">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0"><polyline points="20 6 9 17 4 12"/></svg>
+        <span class="btn-lbl" id="pairAcceptLbl">Accept</span>
+      </button>
+    </div>
+    <button class="btn btn-soft" id="autoPinCloseBtn" style="width:100%" onclick="cancelAutoPin()">
+      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+      <span data-i18n="close_btn"></span>
+    </button>
   </div>
 </div>
 
@@ -743,12 +1798,21 @@
   <div class="modal" style="max-width:420px">
     <div class="modal-head">
       <h2 data-i18n="send_safari"></h2>
-      <button class="link-btn" onclick="closeHandoffModal()" data-i18n="close_btn"></button>
+      <button class="link-btn" onclick="closeHandoffModal()"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg><span data-i18n="close_btn"></span></button>
     </div>
     <select id="handoffPeerSelect"></select>
-    <input id="handoffUrlInput" type="url" placeholder="https://example.com" />
+    <div style="display:flex;gap:8px;align-items:center;margin-bottom:10px">
+      <input id="handoffUrlInput" type="url" placeholder="https://example.com" style="margin-bottom:0;flex:1" />
+      <button class="btn btn-soft" type="button" onclick="pasteHandoffUrl()" style="flex:0 0 auto;padding:10px 13px;white-space:nowrap">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><rect x="8" y="2" width="8" height="4" rx="1"/></svg>
+        <span id="pasteHandoffLabel">Paste</span>
+      </button>
+    </div>
     <div class="row">
-      <button class="btn btn-soft" onclick="closeHandoffModal()" data-i18n="close_btn"></button>
+      <button class="btn btn-soft" onclick="closeHandoffModal()">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+        <span data-i18n="close_btn"></span>
+      </button>
       <button class="btn btn-primary" onclick="submitHandoffModal()">
         <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>
         <span data-i18n="send_safari"></span>
@@ -757,73 +1821,382 @@
   </div>
 </div>
 
-<!-- Image Lightbox Modal -->
+<!-- Account & Zero-Knowledge E2EE Modal -->
+<div class="modal-bg" id="accountModal" onclick="if(event.target===this) closeAccountModal()">
+  <div class="modal acct-modal">
+    <button class="acct-close" onclick="closeAccountModal()" aria-label="Close">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+    </button>
+
+    <div class="acct-hero">
+      <div class="acct-emblem">
+        <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/>
+          <path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/>
+        </svg>
+      </div>
+      <h2 id="acctModalTitle">Sign in to ICOPY</h2>
+      <p id="acctSignInDesc">Automatically pair devices and sync across networks.</p>
+      <div class="trust-pills" id="acctTrustPills">
+        <span class="trust-pill">⚡ Auto-Pair</span>
+        <span class="trust-pill" id="trustZeroLog">Không lưu lịch sử</span>
+      </div>
+    </div>
+
+    <!-- View 1: Sign In / Register (Email+Password primary + OAuth compact + Guest LAN) -->
+    <div id="acctViewSignIn">
+      <div class="seg-group" style="grid-template-columns:1fr 1fr;margin-top:0">
+        <button class="seg-btn active" id="authTabLogin" type="button" onclick="setAuthTab('login')">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4"/><polyline points="10 17 15 12 10 7"/><line x1="15" y1="12" x2="3" y2="12"/></svg>
+          <span class="btn-lbl">Sign in</span>
+        </button>
+        <button class="seg-btn" id="authTabReg" type="button" onclick="setAuthTab('register')">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="8.5" cy="7" r="4"/><line x1="20" y1="8" x2="20" y2="14"/><line x1="23" y1="11" x2="17" y2="11"/></svg>
+          <span class="btn-lbl">Register</span>
+        </button>
+      </div>
+      <input id="authEmailInput" type="email" placeholder="Email" autocomplete="email" />
+      <input id="authPassInput" type="password" placeholder="Password (min 8 chars)" autocomplete="current-password" onkeydown="if(event.key==='Enter') submitPasswordAuth()" />
+      <div style="text-align:right;margin:-4px 0 10px">
+        <button type="button" id="forgotPassLink" onclick="toggleForgotView(true)" style="display:inline-flex;align-items:center;gap:4px;border:0;background:none;color:var(--blue);font:inherit;font-size:12px;font-weight:600;cursor:pointer;padding:2px 4px">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+          <span class="btn-lbl">Forgot password?</span>
+        </button>
+      </div>
+      <button class="btn btn-primary" id="authSubmitBtn" style="width:100%;height:44px;font-size:14px;border-radius:13px" onclick="submitPasswordAuth()">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4"/><polyline points="10 17 15 12 10 7"/><line x1="15" y1="12" x2="3" y2="12"/></svg>
+        <span class="btn-lbl">Sign in</span>
+      </button>
+
+      <div class="acct-divider" id="acctOrLabel">or continue with</div>
+
+      <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px">
+        <button class="oauth-btn oauth-apple" style="height:42px;font-size:12.5px;padding:0 8px" onclick="startOAuth('apple')">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor"><path d="M16.365 1.43c0 1.14-.493 2.27-1.177 3.08-.744.9-1.99 1.57-2.987 1.57-.12 0-.23-.02-.3-.03-.01-.06-.04-.22-.04-.39 0-1.15.572-2.27 1.206-2.98.804-.94 2.142-1.64 3.248-1.68.03.13.05.28.05.43zm4.565 15.71c-.03.07-.463 1.58-1.518 3.12-.945 1.34-1.94 2.71-3.43 2.71-1.517 0-1.9-.88-3.63-.88-1.698 0-2.302.91-3.67.91-1.377 0-2.332-1.26-3.428-2.8-1.287-1.82-2.323-4.63-2.323-7.28 0-4.28 2.797-6.55 5.552-6.55 1.448 0 2.675.95 3.6.95.865 0 2.222-1.01 3.902-1.01.613 0 2.886.06 4.374 2.19-.13.09-2.383 1.37-2.383 4.19 0 3.26 2.854 4.42 2.955 4.45z"/></svg>
+          <span>Apple</span>
+        </button>
+        <button class="oauth-btn oauth-google" style="height:42px;font-size:12.5px;padding:0 8px" onclick="startOAuth('google')">
+          <svg width="15" height="15" viewBox="0 0 24 24"><path fill="#4285F4" d="M23.745 12.27c0-.79-.07-1.54-.19-2.27h-11.3v4.51h6.47c-.29 1.48-1.14 2.73-2.4 3.58v3h3.86c2.26-2.09 3.56-5.17 3.56-8.82z"/><path fill="#34A853" d="M12.255 24c3.24 0 5.95-1.08 7.93-2.91l-3.86-3c-1.08.72-2.45 1.16-4.07 1.16-3.13 0-5.78-2.11-6.73-4.96h-3.98v3.09C3.515 21.3 7.565 24 12.255 24z"/><path fill="#FBBC05" d="M5.525 14.29c-.25-.72-.38-1.49-.38-2.29s.14-1.57.38-2.29V6.62h-3.98a11.86 11.86 0 0 0 0 10.76l3.98-3.09z"/><path fill="#EA4335" d="M12.255 4.75c1.77 0 3.35.61 4.6 1.8l3.42-3.42C18.205 1.19 15.495 0 12.255 0c-4.69 0-8.74 2.7-10.71 6.62l3.98 3.09c.95-2.85 3.6-4.96 6.73-4.96z"/></svg>
+          <span>Google</span>
+        </button>
+        <button class="oauth-btn oauth-github" style="height:42px;font-size:12.5px;padding:0 8px" onclick="startOAuth('github')">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor"><path d="M12 .5C5.65.5.5 5.65.5 12c0 5.08 3.29 9.39 7.86 10.91.57.1.78-.25.78-.55v-1.94c-3.2.69-3.87-1.54-3.87-1.54-.52-1.33-1.28-1.68-1.28-1.68-1.04-.71.08-.7.08-.7 1.15.08 1.76 1.18 1.76 1.18 1.02 1.75 2.69 1.24 3.34.95.1-.74.4-1.24.73-1.53-2.55-.29-5.24-1.28-5.24-5.68 0-1.26.45-2.28 1.18-3.09-.12-.29-.51-1.46.11-3.05 0 0 .97-.31 3.17 1.18a11.02 11.02 0 0 1 5.77 0c2.2-1.49 3.17-1.18 3.17-1.18.62 1.59.23 2.76.11 3.05.74.81 1.18 1.83 1.18 3.09 0 4.41-2.69 5.39-5.26 5.67.41.36.78 1.06.78 2.14v3.17c0 .31.21.66.79.55A11.51 11.51 0 0 0 23.5 12C23.5 5.65 18.35.5 12 .5z"/></svg>
+          <span>GitHub</span>
+        </button>
+      </div>
+
+      <button class="acct-ghost" style="margin-top:12px" onclick="closeAccountModal()" id="guestLanBtn">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.55a11 11 0 0 1 14.08 0"/><path d="M1.42 9a16 16 0 0 1 21.16 0"/><path d="M8.53 16.11a6 6 0 0 1 6.95 0"/><line x1="12" y1="20" x2="12.01" y2="20"/></svg>
+        <span class="btn-lbl">Continue without signing in (LAN only)</span>
+      </button>
+
+      <div class="selfhost-box" id="selfHostBox">
+        <input id="serverUrlInput" type="url" placeholder="https://icopy-sync.<name>.workers.dev" style="margin:0;flex:1;background:#fff" />
+        <button class="btn btn-primary" style="flex:0 0 auto;padding:9px 14px" onclick="saveServerUrl()">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+          <span class="btn-lbl">Save</span>
+        </button>
+      </div>
+
+      <div class="acct-foot">
+        <button type="button" id="selfHostSummary" style="display:inline-flex;align-items:center;gap:5px" onclick="document.getElementById('selfHostBox').classList.toggle('open')">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+          <span id="selfHostSummaryText">Configure Sync Server</span>
+        </button>
+        <div id="legalLinks" style="display:none">
+          <a id="privacyLink" href="#" target="_blank">Privacy</a>
+          &nbsp;·&nbsp;
+          <a id="termsLink" href="#" target="_blank">Terms</a>
+        </div>
+      </div>
+    </div>
+
+    <!-- View 1b: Forgot / Reset Password via Email -->
+    <div id="acctViewForgot" style="display:none">
+      <p id="forgotDesc" style="margin:0 0 12px;font-size:13px;color:var(--muted);line-height:1.5">Enter your registered email to receive a 6-digit reset code.</p>
+      <input id="forgotEmailInput" type="email" placeholder="Registered email" />
+      <button class="btn btn-primary" id="sendResetCodeBtn" style="width:100%;height:42px;margin-bottom:10px" onclick="submitForgotPassword()">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/></svg>
+        <span class="btn-lbl">Send 6-digit code</span>
+      </button>
+      <div id="resetCodeBox" style="display:none">
+        <input id="resetCodeInput" type="text" placeholder="Enter 6-digit code" maxlength="6" />
+        <input id="resetNewPassInput" type="password" placeholder="New password (min 8 chars)" />
+        <button class="btn btn-mint" id="resetPassSubmitBtn" style="width:100%;height:42px;margin-bottom:10px" onclick="submitResetPassword()">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+          <span class="btn-lbl">Reset password</span>
+        </button>
+      </div>
+      <button class="btn btn-soft" style="width:100%" onclick="toggleForgotView(false)" id="backToLoginBtn">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="19" y1="12" x2="5" y2="12"/><polyline points="12 19 5 12 12 5"/></svg>
+        <span class="btn-lbl">Back to sign in</span>
+      </button>
+    </div>
+
+    <!-- View 2: Setup New E2EE Vault -->
+    <div id="acctViewSetup" style="display:none">
+      <p id="setupVaultDesc" style="margin:0 0 10px;font-size:13px;color:var(--muted);line-height:1.5"></p>
+      <input id="setupPassphrase" type="password" placeholder="Sync passphrase (optional — quick unlock on new devices)" />
+      <div id="generatedRkWrap" style="display:none">
+        <div class="rk-box" id="generatedRkText"></div>
+        <div class="row" style="margin-bottom:10px">
+          <button class="btn btn-soft" onclick="copyGeneratedRk()" id="copyRkBtn">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+            <span class="btn-lbl">Copy Recovery Key</span>
+          </button>
+        </div>
+        <label style="display:flex;align-items:center;gap:8px;font-size:12.5px;margin-bottom:12px;cursor:pointer">
+          <input type="checkbox" id="rkSavedCheck" onchange="document.getElementById('finishSetupBtn').disabled=!this.checked" style="width:auto;margin:0" />
+          <span id="rkSavedLabel">I have saved my Recovery Key in a safe place</span>
+        </label>
+        <button class="btn btn-mint" id="finishSetupBtn" style="width:100%" disabled onclick="closeAccountModal()">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+          <span class="btn-lbl">Done</span>
+        </button>
+      </div>
+      <button class="btn btn-primary" id="createVaultBtn" style="width:100%" onclick="submitSetupVault()">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+        <span class="btn-lbl">Create E2EE Vault & Enable Sync</span>
+      </button>
+    </div>
+
+    <!-- View 3: Unlock Existing E2EE Vault -->
+    <div id="acctViewUnlock" style="display:none">
+      <p id="unlockVaultDesc" style="margin:0 0 10px;font-size:13px;color:var(--muted);line-height:1.5"></p>
+      <input id="unlockPassInput" type="password" placeholder="Enter Sync Passphrase" />
+      <input id="unlockRkInput" type="text" placeholder="Or paste Recovery Key (ICOPY-XXXXX-...)" />
+      <button class="btn btn-primary" style="width:100%;margin-bottom:8px" onclick="submitUnlockVault()" id="unlockVaultBtn">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 9.9-1"/></svg>
+        <span class="btn-lbl">Unlock & Auto-Pair Devices</span>
+      </button>
+      <button class="btn btn-soft" style="width:100%" onclick="doLogout()" id="unlockLogoutBtn">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
+        <span class="btn-lbl">Sign out</span>
+      </button>
+    </div>
+
+    <!-- View 4: Signed In & Unlocked Management -->
+    <div id="acctViewManage" style="display:none">
+      <div class="profile-card">
+        <div class="profile-avatar" id="manageAvatar">U</div>
+        <div class="profile-email" id="manageEmail"></div>
+        <div class="relay-badge" id="manageRelayBadge">
+          <span class="rdot"></span>
+          <span id="manageMeta">Cloud E2EE active</span>
+        </div>
+      </div>
+
+      <div style="font-size:11.5px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.4px;margin-bottom:6px" id="syncModeLabel">Sync mode</div>
+      <div class="seg-group" style="margin-top:0">
+        <button class="seg-btn" id="modeAuto" type="button" onclick="setSyncMode('auto')">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
+          <span class="btn-lbl">Auto</span>
+        </button>
+        <button class="seg-btn" id="modeLan" type="button" onclick="setSyncMode('lan_only')">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.55a11 11 0 0 1 14.08 0"/><path d="M8.53 16.11a6 6 0 0 1 6.95 0"/><line x1="12" y1="20" x2="12.01" y2="20"/></svg>
+          <span class="btn-lbl">LAN only</span>
+        </button>
+        <button class="seg-btn" id="modeCloud" type="button" onclick="setSyncMode('cloud_only')">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 10h-1.26A8 8 0 1 0 9 20h9a5 5 0 0 0 0-10z"/></svg>
+          <span class="btn-lbl">Cloud only</span>
+        </button>
+      </div>
+
+      <div class="manage-actions">
+        <button class="manage-btn" type="button" onclick="syncAccountDevices()">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/></svg>
+          <span id="syncNowBtn">Sync devices</span>
+        </button>
+        <button class="manage-btn" type="button" onclick="doLogout()">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
+          <span id="manageLogoutBtn">Sign out</span>
+        </button>
+      </div>
+
+      <button type="button" class="danger-toggle" id="dangerToggleBtn" onclick="document.getElementById('dangerBox').style.display = document.getElementById('dangerBox').style.display === 'none' ? '' : 'none'">
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6"/><path d="M14 11v6"/></svg>
+        <span class="btn-lbl">Delete account permanently</span>
+      </button>
+
+      <div class="danger-zone" id="dangerBox" style="display:none">
+        <div style="font-size:12px;font-weight:700;color:#b91c1c;margin-bottom:8px" id="dangerTitle">Confirm permanent account deletion</div>
+        <input id="deleteConfirmInput" type="text" placeholder="Type DELETE to confirm" style="margin-bottom:8px;background:#fff" />
+        <button class="btn btn-danger" style="width:100%" onclick="doDeleteAccount()" id="deleteAccountBtn">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6"/><path d="M14 11v6"/></svg>
+          <span class="btn-lbl">Delete permanently</span>
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Image Lightbox Modal (Interactive Pan & Zoom) -->
 <div class="lightbox-bg" id="imgLightbox" onclick="if(event.target===this) closeImageZoom()">
-  <img id="lightboxImg" class="lightbox-img" alt="Zoomed preview" />
-  <div class="lightbox-bar">
-    <button class="btn btn-primary" style="flex:0;padding:10px 18px" onclick="copyZoomedImage()">
-      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+  <div class="lb-topbar">
+    <div class="lb-pill">
+      <button class="lb-icon-btn" onclick="stepZoom(-0.5)" title="Zoom out" aria-label="Zoom out">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/><line x1="8" y1="11" x2="14" y2="11"/></svg>
+      </button>
+      <button class="lb-icon-btn" style="min-width:54px" onclick="resetZoom()" title="Reset zoom">
+        <span id="zoomPctLabel">100%</span>
+      </button>
+      <button class="lb-icon-btn" onclick="stepZoom(0.5)" title="Zoom in" aria-label="Zoom in">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/><line x1="11" y1="8" x2="11" y2="14"/><line x1="8" y1="11" x2="14" y2="11"/></svg>
+      </button>
+    </div>
+    <button class="lb-icon-btn close-btn" onclick="closeImageZoom()" title="Đóng" aria-label="Close">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+    </button>
+  </div>
+  <div class="lightbox-stage" id="lightboxStage">
+    <img id="lightboxImg" class="lightbox-img" alt="Zoomed preview" draggable="false" />
+  </div>
+  <div class="video-toolbar">
+    <button class="lb-icon-btn primary" onclick="copyZoomedImage()">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
       <span data-i18n="copy_btn"></span>
     </button>
-    <button class="btn btn-soft" style="flex:0;padding:10px 18px" onclick="closeImageZoom()" data-i18n="close_btn"></button>
   </div>
+</div>
+
+<!-- Video Player Lightbox Modal (Sleek Quick-Look Style) -->
+<div class="lightbox-bg" id="videoLightbox" onclick="if(event.target===this) closeVideoModal()">
+  <div class="lb-topbar">
+    <div class="lb-pill">
+      <button class="lb-icon-btn" onclick="stepVideoZoom(-0.5)" title="Thu nhỏ" aria-label="Zoom out">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/><line x1="8" y1="11" x2="14" y2="11"/></svg>
+      </button>
+      <button class="lb-icon-btn" style="min-width:52px" onclick="resetVideoTransform()" title="Đặt lại">
+        <span class="btn-lbl" id="videoZoomPctLbl">100%</span>
+      </button>
+      <button class="lb-icon-btn" onclick="stepVideoZoom(0.5)" title="Phóng to" aria-label="Zoom in">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/><line x1="11" y1="8" x2="11" y2="14"/><line x1="8" y1="11" x2="14" y2="11"/></svg>
+      </button>
+      <span class="lb-sep"></span>
+      <button class="lb-icon-btn" onclick="rotateVideo90()" title="Xoay 90°" aria-label="Rotate">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-9-9c2.52 0 4.93 1 6.74 2.74L21 8"/><polyline points="21 3 21 8 16 8"/></svg>
+        <span class="btn-lbl" id="videoRotateLbl" style="display:none">Rotate</span>
+      </button>
+      <button class="lb-icon-btn" onclick="toggleVideoFullscreen()" title="Toàn màn hình" aria-label="Fullscreen">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 3 21 3 21 9"/><polyline points="9 21 3 21 3 15"/><line x1="21" y1="3" x2="14" y2="10"/><line x1="3" y1="21" x2="10" y2="14"/></svg>
+        <span class="btn-lbl" id="videoFullLbl" style="display:none">Fullscreen</span>
+      </button>
+    </div>
+    <button class="lb-icon-btn close-btn" onclick="closeVideoModal()" title="Đóng" aria-label="Close">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+    </button>
+  </div>
+  <div class="lightbox-stage video-stage" id="videoStage">
+    <video id="lightboxVideo" class="lightbox-video" controls autoplay playsinline></video>
+  </div>
+  <div class="video-toolbar">
+    <button class="lb-icon-btn primary" onclick="openLightboxVideoInApp()">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>
+      <span class="btn-lbl" id="videoOpenAppLbl">Open in app</span>
+    </button>
+    <span class="lb-sep"></span>
+    <button class="lb-icon-btn" onclick="revealLightboxVideo()">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/></svg>
+      <span class="btn-lbl" id="videoDownloadLbl">Open folder</span>
+    </button>
+    <span class="lb-sep"></span>
+    <button class="lb-icon-btn" onclick="copyLightboxVideo()">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+      <span data-i18n="copy_btn"></span>
+    </button>
+  </div>
+</div>
+
+<!-- Text Detail Popup Modal -->
+<div class="modal-bg" id="textViewModal" onclick="if(event.target===this) closeTextViewModal()">
+  <div class="modal" style="max-width:640px">
+    <div class="modal-head">
+      <h2 id="textViewTitle">Chi tiết nội dung</h2>
+      <button class="link-btn" onclick="closeTextViewModal()"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg><span data-i18n="close_btn"></span></button>
+    </div>
+    <div class="text-modal-meta" id="textViewMeta"></div>
+    <div class="text-modal-body" id="textViewBody"></div>
+    <div class="row" style="justify-content:flex-end">
+      <button class="btn btn-soft" id="textViewOpenBtn" style="display:none;flex:0 0 auto;white-space:nowrap;padding:10px 18px" onclick="openViewedUrl()">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>
+        <span data-i18n="open_now"></span>
+      </button>
+      <button class="btn btn-primary" style="flex:0 0 auto;white-space:nowrap;padding:10px 20px" onclick="copyViewedText()">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+        <span data-i18n="copy_btn"></span>
+      </button>
+      <button class="btn btn-soft" style="flex:0 0 auto;white-space:nowrap;padding:10px 20px" onclick="closeTextViewModal()">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+        <span data-i18n="close_btn"></span>
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- File Preview Popup Modal -->
+<div class="modal-bg" id="fileViewModal" onclick="if(event.target===this) closeFileModal()">
+  <div class="modal" style="max-width:720px">
+    <div class="modal-head">
+      <h2 id="fileViewTitle" style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;padding-right:10px">File</h2>
+      <button class="link-btn" onclick="closeFileModal()"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg><span data-i18n="close_btn"></span></button>
+    </div>
+    <div class="text-modal-meta" id="fileViewMeta"></div>
+    <div id="fileViewPreview" style="margin-bottom:14px"></div>
+    <div class="row" style="justify-content:flex-end;flex-wrap:wrap">
+      <button class="btn btn-primary" style="flex:0 0 auto;white-space:nowrap;padding:10px 18px" onclick="openViewedFileInApp()">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>
+        <span id="fileOpenAppLbl">Open in app</span>
+      </button>
+      <button class="btn btn-soft" style="flex:0 0 auto;white-space:nowrap;padding:10px 18px" onclick="revealViewedFile()">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/></svg>
+        <span id="fileDownloadLbl">Open folder</span>
+      </button>
+      <button class="btn btn-soft" style="flex:0 0 auto;white-space:nowrap;padding:10px 18px" onclick="copyViewedFile()">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+        <span data-i18n="copy_btn"></span>
+      </button>
+      <button class="btn btn-soft" style="flex:0 0 auto;white-space:nowrap;padding:10px 18px" onclick="closeFileModal()">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+        <span data-i18n="close_btn"></span>
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- Web Share (LAN QR & Link) Modal -->
+<div class="modal-bg" id="webShareModal" onclick="if(event.target===this) closeWebShareModal()">
+  <div class="modal" style="max-width:400px;text-align:center">
+    <div class="modal-head">
+      <h2 id="webShareModalTitle">Web Share on LAN</h2>
+      <button class="link-btn" onclick="closeWebShareModal()"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg><span data-i18n="close_btn"></span></button>
+    </div>
+    <p id="webShareModalDesc" style="margin:0 0 12px;font-size:13px;color:var(--muted);line-height:1.45">Scan this QR code or open the link from any browser on the same Wi-Fi — no app required.</p>
+    <div id="webShareQr" style="display:inline-flex;padding:10px;background:#fff;border-radius:16px;border:1px solid var(--border);margin-bottom:10px"></div>
+    <div class="mono" id="webShareUrl" style="word-break:break-all;font-size:12.5px;margin-bottom:12px">—</div>
+    <div class="row">
+      <button class="btn btn-primary" onclick="copyWebShareUrl()">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+        <span class="btn-lbl" id="webShareCopyLbl">Copy link</span>
+      </button>
+      <button class="btn btn-soft" onclick="stopWebShare()">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="6" width="12" height="12" rx="2"/></svg>
+        <span class="btn-lbl" id="webShareStopLbl">Stop sharing</span>
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- Global Drag & Drop Overlay -->
+<div id="dropOverlay" style="display:none;position:fixed;inset:0;z-index:999;background:rgba(37,99,235,.12);backdrop-filter:blur(6px);border:3px dashed var(--blue);align-items:center;justify-content:center;pointer-events:none">
+  <div style="background:#fff;padding:18px 28px;border-radius:18px;box-shadow:0 16px 40px rgba(15,23,42,.15);font-weight:700;color:var(--blue);font-size:16px" id="dropOverlayLbl">Drop files, photos, or videos to send</div>
 </div>
 
 <div id="toast"></div>
 
 <script>
 const T = {
-  vi: {
-    headline: "Copy ở đây. Dán ở kia.",
-    status_ready: "Đang chạy nền · Đóng cửa sổ vẫn đồng bộ",
-    safari_handoff: "Tiếp tục trang web",
-    no_handoff: "Chưa có trang Safari nào gửi sang",
-    open_now: "Mở ngay",
-    send_safari: "Gửi link Safari",
-    latest_clip: "Clipboard gần nhất",
-    no_clip: "Copy chữ, link hoặc ảnh để đồng bộ tự động",
-    history_title: "Lịch sử gần đây",
-    clear_history: "Xóa lịch sử",
-    no_history: "Chưa có lịch sử copy nào",
-    dir_out: "↑ Đã copy",
-    dir_in: "↓ Đã nhận",
-    copy_btn: "Sao chép",
-    connect_btn: "Thiết bị",
-    chip_text: "Văn bản (3 MiB)",
-    chip_link: "Liên kết",
-    chip_image: "Ảnh Full HD",
-    settings_btn: "Cài đặt & Kết nối",
-    settings_title: "Kết nối & Cài đặt",
-    close_btn: "Đóng",
-    sec_apple: "Thiết bị xung quanh & Apple Continuity",
-    apple_ready: "Đã kích hoạt phiên Continuity (tự dùng lại khóa đã lưu)",
-    apple_mac_bridge: "Đang dùng Apple Continuity có sẵn trên Mac (iPhone/iPad không cần cài app)",
-    apple_need_keys: "Sẵn sàng quét thiết bị Apple · Mở mục khóa bên dưới nếu muốn kết nối trực tiếp từ Windows",
-    scan_apple: "Quét tất cả máy xung quanh",
-    ble_btn: "Phát BLE 0x0C",
-    keys_summary: "Khóa Continuity nâng cao (IRK / AES)",
-    save_keys: "Lưu khóa",
-    keygen_btn: "Tạo khóa thử",
-    sec_pair: "Ghép nhanh bằng mã 6 số (Windows / Android / Mac)",
-    show_pin_btn: "Hiện mã 6 số",
-    scan_lan_btn: "Tìm máy gần đây",
-    pin_hint: "Nhập 6 số này trên máy bên kia (hiệu lực 2 phút)",
-    manual_pair_summary: "Ghép thủ công nâng cao (SHA-256)",
-    no_lan: "Chưa thấy máy ICOPY nào đang mở trong LAN",
-    copy_sha: "Chép SHA-256",
-    copy_code: "Chép mã ghép",
-    pair_btn: "Ghép thiết bị",
-    peers_zero: "Chưa ghép thiết bị LAN",
-    peers_n: (n) => `Đã ghép ${n} thiết bị LAN`,
-    revoke: "Gỡ",
-    copied: "Đã sao chép!",
-    sent: "Đã gửi!",
-    scanning: "Đang quét tất cả thiết bị trong LAN...",
-    no_apple: "Chưa thấy thiết bị nào trong mạng LAN (mở khóa iPhone/iPad hoặc mở ICOPY trên máy khác)",
-    prompt_url: "Nhập đường dẫn web để chuyển sang Safari:",
-  },
   en: {
-    headline: "Copy here. Paste there.",
+    headline: "Drop anything. Sync everywhere.",
     status_ready: "Running in background · Keeps syncing when closed",
     safari_handoff: "Continue browsing",
     no_handoff: "No Safari Handoff page received yet",
@@ -837,10 +2210,12 @@ const T = {
     dir_out: "↑ Copied",
     dir_in: "↓ Received",
     copy_btn: "Copy",
+    view_btn: "View",
+    view_title: "Full content",
     connect_btn: "Devices",
-    chip_text: "Text (3 MiB)",
+    chip_text: "Text (10 MiB)",
     chip_link: "Links",
-    chip_image: "Full HD Images",
+    chip_image: "Media Full HD",
     settings_btn: "Settings & Devices",
     settings_title: "Devices & Settings",
     close_btn: "Close",
@@ -870,30 +2245,124 @@ const T = {
     scanning: "Scanning all nearby devices on LAN...",
     no_apple: "No devices found on LAN (unlock iPhone/iPad or open ICOPY on another device)",
     prompt_url: "Enter web URL to hand off to Safari:",
+  },
+  vi: {
+    headline: "Thả mọi thứ. Đồng bộ mọi nơi.",
+    status_ready: "Đang chạy nền · Đóng cửa sổ vẫn đồng bộ",
+    safari_handoff: "Tiếp tục trang web",
+    no_handoff: "Chưa có trang Safari nào gửi sang",
+    open_now: "Mở ngay",
+    send_safari: "Gửi link Safari",
+    latest_clip: "Clipboard gần nhất",
+    no_clip: "Copy chữ, link hoặc ảnh để đồng bộ tự động",
+    history_title: "Lịch sử gần đây",
+    clear_history: "Xóa lịch sử",
+    no_history: "Chưa có lịch sử copy nào",
+    dir_out: "↑ Đã copy",
+    dir_in: "↓ Đã nhận",
+    copy_btn: "Sao chép",
+    view_btn: "Xem",
+    view_title: "Chi tiết nội dung",
+    connect_btn: "Thiết bị",
+    chip_text: "Văn bản (10 MiB)",
+    chip_link: "Liên kết",
+    chip_image: "Media Full HD",
+    settings_btn: "Cài đặt & Kết nối",
+    settings_title: "Kết nối & Cài đặt",
+    close_btn: "Đóng",
+    sec_apple: "Thiết bị xung quanh & Apple Continuity",
+    apple_ready: "Đã kích hoạt phiên Continuity (tự dùng lại khóa đã lưu)",
+    apple_mac_bridge: "Đang dùng Apple Continuity có sẵn trên Mac (iPhone/iPad không cần cài app)",
+    apple_need_keys: "Sẵn sàng quét thiết bị Apple · Mở mục khóa bên dưới nếu muốn kết nối trực tiếp từ Windows",
+    scan_apple: "Quét tất cả máy xung quanh",
+    ble_btn: "Phát BLE 0x0C",
+    keys_summary: "Khóa Continuity nâng cao (IRK / AES)",
+    save_keys: "Lưu khóa",
+    keygen_btn: "Tạo khóa thử",
+    sec_pair: "Ghép nhanh bằng mã 6 số (Windows / Android / Mac)",
+    show_pin_btn: "Hiện mã 6 số",
+    scan_lan_btn: "Tìm máy gần đây",
+    pin_hint: "Nhập 6 số này trên máy bên kia (hiệu lực 2 phút)",
+    manual_pair_summary: "Ghép thủ công nâng cao (SHA-256)",
+    no_lan: "Chưa thấy máy ICOPY nào đang mở trong LAN",
+    copy_sha: "Chép SHA-256",
+    copy_code: "Chép mã ghép",
+    pair_btn: "Ghép thiết bị",
+    peers_zero: "Chưa ghép thiết bị LAN",
+    peers_n: (n) => `Đã ghép ${n} thiết bị LAN`,
+    revoke: "Gỡ",
+    copied: "Đã sao chép!",
+    sent: "Đã gửi!",
+    scanning: "Đang quét tất cả thiết bị trong LAN...",
+    no_apple: "Chưa thấy thiết bị nào trong mạng LAN (mở khóa iPhone/iPad hoặc mở ICOPY trên máy khác)",
+    prompt_url: "Nhập đường dẫn web để chuyển sang Safari:",
   }
 };
 
 let state = null;
 function tr(key, arg) {
-  const code = state?.lang?.code || 'vi';
+  const code = state?.lang?.code || 'en';
   const pack = T[code] || T.en;
   const val = pack[key] ?? T.en[key] ?? key;
   return typeof val === 'function' ? val(arg) : val;
 }
+function isVi() {
+  return (state?.lang?.code || 'en') === 'vi';
+}
 function applyTexts() {
+  document.documentElement.lang = state?.lang?.code || 'en';
+  document.title = isVi()
+    ? 'ICOPY — Thả mọi thứ. Đồng bộ mọi nơi.'
+    : 'ICOPY — Drop anything. Sync everywhere.';
   document.querySelectorAll('[data-i18n]').forEach(el => {
     const key = el.getAttribute('data-i18n');
     if (el.id === 'handoffValue' && state?.live?.latest_handoff_url) return;
     if (el.id === 'clipValue' && state?.live?.latest_clipboard_preview) return;
     el.textContent = tr(key);
   });
+  const setById = (id, key) => {
+    const el = document.getElementById(id);
+    if (el) el.textContent = i18nStr(key);
+  };
+  setById('webShareBtnLbl', 'ui.web_share_btn');
+  setById('webShareModalTitle', 'ui.web_share_title');
+  setById('webShareModalDesc', 'ui.web_share_desc');
+  setById('webShareCopyLbl', 'ui.web_share_copy');
+  setById('webShareStopLbl', 'ui.web_share_stop');
+  setById('quickSaveSecTitle', 'ui.quick_save_title');
+  setById('quickSaveLbl', 'ui.quick_save_toggle');
+  const setTxt = (id, vi, en) => { const el = document.getElementById(id); if (el) el.textContent = isVi() ? vi : en; };
+  setTxt('pairedSecTitle', 'Thiết bị đã ghép', 'Paired devices');
+  setTxt('nearbySecTitle', 'Máy gần đây', 'Nearby devices');
+  if (!scanInFlight) setTxt('scanBtnLabel', 'Quét lại', 'Rescan');
+  setTxt('manualPinSummary', 'Nhập IP & mã 6 số thủ công', 'Enter IP & 6-digit PIN manually');
+  const pqrEl = document.getElementById('pairQrBtnLbl');
+  if (pqrEl) pqrEl.textContent = i18nStr('ui.pair_qr_btn');
+  setTxt('directWifiBtnLbl', 'Phát Wi-Fi Trực tiếp (QR)', 'Direct Wi-Fi Hotspot (QR)');
+  setTxt('advancedBtnLbl', 'Nâng cao', 'Advanced');
+  setTxt('advancedModalTitle', 'Cài đặt nâng cao', 'Advanced Settings');
+  setTxt('advTabPairLbl', 'Mã & Ghép', 'ID & Pairing');
+  setTxt('advTabContLbl', 'Continuity', 'Continuity');
+  setTxt('advMyIdLbl', 'Mã định danh máy này', 'This device fingerprint');
+  setTxt('advManualPairLbl', 'Ghép thủ công bằng SHA-256', 'Manual SHA-256 pairing');
+  setTxt('advKeysLbl', 'Khóa mã hóa (IRK / AES)', 'Encryption keys (IRK / AES)');
+  const pairCodeEl = document.getElementById('pairCode');
+  if (pairCodeEl) pairCodeEl.placeholder = isVi() ? 'Mã ghép' : 'Pairing code';
+  const pinIpEl = document.getElementById('pinIp');
+  if (pinIpEl) pinIpEl.placeholder = isVi() ? 'IP (vd: 192.168.1.10)' : 'IP (e.g. 192.168.1.10)';
+  const pinCodeEl = document.getElementById('pinCode');
+  if (pinCodeEl) pinCodeEl.placeholder = isVi() ? 'Mã 6 số' : '6-digit PIN';
+  setById('dropOverlayLbl', 'ui.drop_overlay');
+  const qsChk = document.getElementById('quickSaveCheck');
+  if (qsChk && state?.live) qsChk.checked = !!state.live.quick_save;
+  renderTransferJobs();
 }
 function toast(msg) {
   const el = document.getElementById('toast');
-  el.textContent = msg;
+  el.textContent = localizeErr(msg);
   el.classList.add('show');
   clearTimeout(window._t);
-  window._t = setTimeout(() => el.classList.remove('show'), 2500);
+  window._t = setTimeout(() => el.classList.remove('show'), 2800);
 }
 async function api(url, body) {
   const res = await fetch(url, body !== undefined ? {
@@ -903,8 +2372,195 @@ async function api(url, body) {
   if (!res.ok) throw new Error(data.error || res.statusText);
   return data;
 }
-function openSettings() { document.getElementById('settingsModal').classList.add('open'); }
-function closeSettings() { document.getElementById('settingsModal').classList.remove('open'); }
+let settingsAutoScanned = false;
+let scanInFlight = false;
+let lastNearbyDevices = null;
+function openSettings() {
+  document.getElementById('settingsModal').classList.add('open');
+  if (!settingsAutoScanned) {
+    settingsAutoScanned = true;
+    scanApple();
+  }
+}
+function openAdvancedModal() {
+  document.getElementById('advancedModal')?.classList.add('open');
+}
+let lastPairQrPayload = '';
+async function openPairQrModal() {
+  const modal = document.getElementById('pairQrModal');
+  if (!modal) return;
+  modal.classList.add('open');
+  document.getElementById('pairQrModalTitle').textContent = i18nStr('ui.pair_qr_title');
+  document.getElementById('pairQrModalDesc').textContent = i18nStr('ui.pair_qr_desc');
+  document.getElementById('pairQrRefreshLbl').textContent = isVi() ? 'Làm mới QR' : 'Refresh QR';
+  document.getElementById('pairQrCopyLbl').textContent = isVi() ? 'Sao chép link' : 'Copy Link';
+  document.getElementById('pairQrConnectLbl').textContent = isVi() ? 'Ghép' : 'Pair';
+  const inp = document.getElementById('pairQrPasteInput');
+  if (inp) inp.placeholder = i18nStr('ui.pair_qr_paste_ph');
+  await refreshPairQr();
+}
+function closePairQrModal() {
+  document.getElementById('pairQrModal')?.classList.remove('open');
+}
+async function refreshPairQr() {
+  try {
+    const r = await api('/api/pin/start', {});
+    lastPairQrPayload = r.qr_payload || '';
+    document.getElementById('pairQrSvgBox').innerHTML = r.qr_svg || '';
+    const pin = String(r.pin || '');
+    document.getElementById('pairQrPinText').textContent = pin.length === 6 ? `${pin.slice(0, 3)} ${pin.slice(3)}` : pin;
+    document.getElementById('pairQrMetaText').textContent = isVi()
+      ? `IP: ${r.ip || ''} · Hiệu lực 2 phút`
+      : `IP: ${r.ip || ''} · Valid for 2 min`;
+  } catch (e) {
+    toast(e.message || 'Error');
+  }
+}
+function copyPairQrLink() {
+  if (!lastPairQrPayload) return;
+  navigator.clipboard?.writeText(lastPairQrPayload).then(() => {
+    toast(isVi() ? 'Đã sao chép liên kết ghép QR!' : 'Pairing QR link copied!');
+  });
+}
+async function submitPairQrPayload() {
+  const inp = document.getElementById('pairQrPasteInput');
+  const payload = (inp?.value || '').trim();
+  if (!payload) return;
+  try {
+    const res = await api('/api/pair/qr', { payload });
+    if (inp) inp.value = '';
+    const pairedName = res.device_name || 'ICOPY';
+    toast(i18nStr('ui.pair_success').replace('{name}', pairedName));
+    closePairQrModal();
+    await loadState();
+  } catch (e) {
+    toast(i18nStr('ui.pair_qr_invalid'));
+  }
+}
+
+let lastDirectWifiStatus = null;
+async function openDirectWifiModal() {
+  const modal = document.getElementById('directWifiModal');
+  if (!modal) return;
+  modal.classList.add('open');
+  document.getElementById('directWifiModalTitle').textContent = i18nStr('direct_wifi.title') || (isVi() ? 'Phát Wi-Fi Trực tiếp (QR)' : 'Direct Wi-Fi Hotspot (QR)');
+  document.getElementById('dwOpenSharingLbl').textContent = isVi() ? 'Mở Chia sẻ Wi-Fi' : 'Open Internet Sharing';
+  document.getElementById('dwGenQrLbl').textContent = isVi() ? 'Tạo mã QR' : 'Generate QR';
+  document.getElementById('dwStartWinLbl').textContent = isVi() ? 'Bật Wi-Fi Trực tiếp (Không cần Router)' : 'Start Direct Wi-Fi (No Router)';
+  document.getElementById('dwCopyPassLbl').textContent = isVi() ? 'Sao chép mật khẩu' : 'Copy Password';
+  document.getElementById('dwStopLbl').textContent = isVi() ? 'Tắt điểm phát' : 'Stop Hotspot';
+  try {
+    const res = await fetch('/api/direct-wifi/status');
+    const st = await res.json();
+    renderDirectWifiStatus(st);
+  } catch (_) {}
+}
+function closeDirectWifiModal() {
+  document.getElementById('directWifiModal')?.classList.remove('open');
+}
+function renderDirectWifiStatus(st) {
+  lastDirectWifiStatus = st;
+  const awdlEl = document.getElementById('directWifiAwdlBadge');
+  const descEl = document.getElementById('directWifiDesc');
+  const macForm = document.getElementById('directWifiMacForm');
+  const winAct = document.getElementById('directWifiWinActions');
+  const qrBox = document.getElementById('directWifiQrBox');
+  if (st.awdl_supported) {
+    awdlEl.style.display = 'block';
+    awdlEl.textContent = isVi()
+      ? '● Apple AWDL P2P đang chạy tự động — Mac ↔ iPhone đồng bộ trực tiếp không cần Wi-Fi / iCloud.'
+      : '● Apple AWDL P2P is active automatically — Mac ↔ iPhone sync directly without Wi-Fi or iCloud.';
+    descEl.textContent = isVi()
+      ? 'Để kết nối với Android / Windows khi không có Router Wi-Fi, bật Chia sẻ Wi-Fi rồi tạo mã QR cho máy kia quét:'
+      : 'To connect with Android / Windows without a Wi-Fi router, enable Internet Sharing and show a Wi-Fi QR code:';
+    macForm.style.display = 'block';
+    winAct.style.display = 'none';
+  } else {
+    awdlEl.style.display = 'none';
+    descEl.textContent = isVi()
+      ? 'Tạo mạng Wi-Fi trực tiếp không cần Router & không tốn Internet. Dùng camera iPhone / Android / Mac quét mã QR bên dưới để nối thẳng tốc độ LAN:'
+      : 'Create a direct Wi-Fi link without a router or Internet. Scan the QR code with iPhone / Android / Mac for full LAN speed:';
+    macForm.style.display = 'none';
+    winAct.style.display = st.active ? 'none' : 'block';
+  }
+  if (st.active && st.qr_svg) {
+    qrBox.style.display = 'block';
+    document.getElementById('directWifiQrSvg').innerHTML = st.qr_svg;
+    document.getElementById('dwCredSsid').textContent = `Wi-Fi: ${st.ssid}`;
+    document.getElementById('dwCredPass').textContent = st.password ? `${isVi() ? 'Mật khẩu' : 'Password'}: ${st.password}` : '';
+  } else {
+    qrBox.style.display = 'none';
+  }
+}
+let directWifiBusy = false;
+async function startDirectWifi(useCustom) {
+  if (directWifiBusy) return;
+  if (!useCustom && lastDirectWifiStatus?.active && lastDirectWifiStatus?.ssid) {
+    renderDirectWifiStatus(lastDirectWifiStatus);
+    return;
+  }
+  const winBtn = document.getElementById('dwStartWinBtn');
+  const winLbl = document.getElementById('dwStartWinLbl');
+  const prevWinLbl = winLbl ? winLbl.textContent : '';
+  directWifiBusy = true;
+  if (winBtn) winBtn.disabled = true;
+  if (!useCustom && winLbl) {
+    winLbl.textContent = isVi() ? 'Đang bật điểm phát…' : 'Starting hotspot…';
+  }
+  try {
+    const body = useCustom ? {
+      ssid: document.getElementById('dwSsidInput').value.trim(),
+      password: document.getElementById('dwPassInput').value.trim(),
+    } : {};
+    if (useCustom && !body.ssid) {
+      toast(isVi() ? 'Vui lòng nhập tên Wi-Fi (SSID).' : 'Please enter Wi-Fi name (SSID).');
+      return;
+    }
+    const st = await api('/api/direct-wifi/start', body);
+    renderDirectWifiStatus(st);
+    if (st.active) toast(isVi() ? 'Đã bật điểm phát Wi-Fi Trực tiếp!' : 'Direct Wi-Fi Hotspot started!');
+  } catch (e) {
+    toast(e.message || 'Error');
+  } finally {
+    directWifiBusy = false;
+    if (winBtn) winBtn.disabled = false;
+    if (winLbl && prevWinLbl) winLbl.textContent = prevWinLbl;
+  }
+}
+async function stopDirectWifi() {
+  try {
+    const st = await api('/api/direct-wifi/stop', {});
+    renderDirectWifiStatus(st);
+    toast(isVi() ? 'Đã tắt điểm phát Wi-Fi.' : 'Direct Wi-Fi Hotspot stopped.');
+  } catch (e) {
+    toast(e.message || 'Error');
+  }
+}
+function copyDirectWifiPass() {
+  const pass = lastDirectWifiStatus?.password || '';
+  if (!pass) return;
+  navigator.clipboard?.writeText(pass).then(() => toast(isVi() ? 'Đã sao chép mật khẩu!' : 'Password copied!'));
+}
+function closeAdvancedModal() {
+  document.getElementById('advancedModal')?.classList.remove('open');
+}
+function setAdvTab(tab) {
+  document.getElementById('advTabPair')?.classList.toggle('active', tab === 'pair');
+  document.getElementById('advTabCont')?.classList.toggle('active', tab === 'cont');
+  const pPair = document.getElementById('advPanePair');
+  const pCont = document.getElementById('advPaneCont');
+  if (pPair) pPair.style.display = tab === 'pair' ? '' : 'none';
+  if (pCont) pCont.style.display = tab === 'cont' ? '' : 'none';
+}
+
+function closeSettings() {
+  document.getElementById('settingsModal').classList.remove('open');
+  if (pendingRemotePinIp) {
+    const ip = pendingRemotePinIp;
+    pendingRemotePinIp = null;
+    api('/api/pin/cancel-remote', { ip }).catch(() => {});
+  }
+}
 
 async function loadState() {
   try {
@@ -943,13 +2599,35 @@ async function loadState() {
     // Clipboard preview
     const cVal = document.getElementById('clipValue');
     const cImg = document.getElementById('clipImg');
+    const cVid = document.getElementById('clipVideo');
+    const smLbl = document.getElementById('sendMediaBtnLbl');
+    if (smLbl) smLbl.textContent = i18nStr('ui.send_media');
     document.getElementById('clipKind').textContent = state.live.latest_clipboard_kind || '—';
-    if (state.live.latest_clipboard_image) {
-      cImg.src = state.live.latest_clipboard_image;
+    if (state.live.latest_clipboard_kind === 'Video' && state.live.latest_clipboard_id) {
+      cImg.style.display = 'none';
+      cImg.removeAttribute('src');
+      if (cVid.dataset.vid !== state.live.latest_clipboard_id) {
+        cVid.dataset.vid = state.live.latest_clipboard_id;
+        cVid.src = '/api/history/media?id=' + encodeURIComponent(state.live.latest_clipboard_id);
+      }
+      cVid.style.display = 'block';
+    } else if (state.live.latest_clipboard_image) {
+      cVid.style.display = 'none';
+      cVid.removeAttribute('src');
+      delete cVid.dataset.vid;
+      const imgKey = String(state.live.latest_clipboard_id || state.live.latest_clipboard_image.length);
+      if (cImg.dataset.imgKey !== imgKey) {
+        cImg.dataset.imgKey = imgKey;
+        cImg.src = state.live.latest_clipboard_image;
+      }
       cImg.style.display = 'block';
     } else {
       cImg.style.display = 'none';
       cImg.removeAttribute('src');
+      delete cImg.dataset.imgKey;
+      cVid.style.display = 'none';
+      cVid.removeAttribute('src');
+      delete cVid.dataset.vid;
     }
     if (state.live.latest_clipboard_preview) {
       cVal.textContent = state.live.latest_clipboard_preview;
@@ -959,20 +2637,48 @@ async function loadState() {
       cVal.classList.add('empty');
     }
 
-    // History list
+    // History list (skip DOM rebuild when items & language are unchanged so video/image thumbnails never flicker)
     const hList = document.getElementById('historyList');
     const items = state.live.history || [];
-    hList.innerHTML = '';
-    if (!items.length) {
-      const empty = document.createElement('div');
-      empty.className = 'box-content empty';
-      empty.textContent = tr('no_history');
-      hList.appendChild(empty);
-    } else {
-      items.forEach((item, idx) => {
+    const clearBtn = document.getElementById('clearHistoryBtn');
+    if (clearBtn) clearBtn.style.display = items.length ? '' : 'none';
+    const histSig = (state?.lang?.code || 'en') + '|' + items.map(it => `${it.id}:${it.kind}:${it.direction}:${it.timestamp || 0}:${it.preview || ''}`).join(',');
+    if (hList.dataset.sig !== histSig) {
+      hList.dataset.sig = histSig;
+      hList.innerHTML = '';
+      if (!items.length) {
+        const empty = document.createElement('div');
+        empty.className = 'box-content empty';
+        empty.textContent = tr('no_history');
+        hList.appendChild(empty);
+      } else {
+        items.forEach((item, idx) => {
         const row = document.createElement('div');
         row.className = 'hist-item';
-        if (item.image_data_url) {
+        if (item.kind === 'video') {
+          const vwrap = document.createElement('div');
+          vwrap.className = 'hist-vthumb';
+          vwrap.onclick = () => openVideoModal(item.id);
+          const v = document.createElement('video');
+          v.muted = true;
+          v.playsInline = true;
+          v.preload = 'metadata';
+          v.src = `/api/history/media?id=${encodeURIComponent(item.id)}#t=0.1`;
+          const play = document.createElement('span');
+          play.className = 'vplay';
+          play.innerHTML = `<svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><polygon points="6 4 20 12 6 20 6 4"/></svg>`;
+          vwrap.appendChild(v);
+          vwrap.appendChild(play);
+          row.appendChild(vwrap);
+        } else if (item.kind === 'file') {
+          const fwrap = document.createElement('div');
+          fwrap.className = 'hist-fthumb';
+          const fname = item.full_text || item.preview || 'FILE';
+          const ext = (fname.includes('.') ? fname.split('.').pop() : 'FILE').slice(0, 4).toUpperCase();
+          fwrap.innerHTML = `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg><span>${ext}</span>`;
+          fwrap.onclick = () => openFileModal(idx);
+          row.appendChild(fwrap);
+        } else if (item.image_data_url) {
           const img = document.createElement('img');
           img.className = 'hist-thumb';
           img.src = item.image_data_url;
@@ -993,9 +2699,28 @@ async function loadState() {
         txt.textContent = item.preview;
         body.appendChild(txt);
         row.appendChild(body);
+        const viewBtn = document.createElement('button');
+        viewBtn.className = 'hist-btn hist-view';
+        viewBtn.title = tr('view_btn');
+        viewBtn.setAttribute('aria-label', tr('view_btn'));
+        viewBtn.innerHTML = `<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 3 21 3 21 9"/><polyline points="9 21 3 21 3 15"/><line x1="21" y1="3" x2="14" y2="10"/><line x1="3" y1="21" x2="10" y2="14"/></svg>`;
+        viewBtn.onclick = () => {
+          if (item.kind === 'video') {
+            openVideoModal(item.id);
+          } else if (item.kind === 'file') {
+            openFileModal(idx);
+          } else if (item.image_data_url) {
+            openImageZoom(item.id, item.image_data_url);
+          } else {
+            openTextViewModal(idx);
+          }
+        };
+        row.appendChild(viewBtn);
         const btn = document.createElement('button');
         btn.className = 'hist-btn';
-        btn.textContent = tr('copy_btn');
+        btn.title = tr('copy_btn');
+        btn.setAttribute('aria-label', tr('copy_btn'));
+        btn.innerHTML = `<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>`;
         btn.onclick = () => copyHistoryItem(idx);
         row.appendChild(btn);
         const del = document.createElement('button');
@@ -1004,37 +2729,72 @@ async function loadState() {
         del.textContent = '×';
         del.onclick = () => deleteHistoryItem(item.id);
         row.appendChild(del);
-        hList.appendChild(row);
-      });
+          hList.appendChild(row);
+        });
+      }
     }
 
-    // Peer count & settings details
-    document.getElementById('peerCountText').textContent =
-      state.peers.length ? tr('peers_n', state.peers.length) : tr('peers_zero');
+    // Peer count, Account chip & settings details
+    syncAutoPinModal(state);
+    renderAccountUi(state);
+    const onlineCloud = (state.account && state.account.signed_in && Array.isArray(state.account.online_devices))
+      ? state.account.online_devices.filter(id => id !== state.identity.fingerprint)
+      : [];
+    const peerLabel = state.peers.length ? tr('peers_n', state.peers.length) : tr('peers_zero');
+    document.getElementById('peerCountText').textContent = onlineCloud.length
+      ? `${peerLabel} · ${onlineCloud.length} Cloud online`
+      : peerLabel;
     document.getElementById('myFp').textContent = state.identity.fingerprint;
     const contText = state.continuity.ready
       ? tr('apple_ready')
       : (state.platform === 'macos' ? tr('apple_mac_bridge') : tr('apple_need_keys'));
     document.getElementById('contInfo').textContent = contText;
+    const contSec = document.getElementById('contInfo')?.closest('.sec');
+    if (contSec) {
+      contSec.style.display = state.continuity.state === 'disabled_in_store_build' ? 'none' : '';
+    }
 
     const peersList = document.getElementById('peersList');
     peersList.innerHTML = '';
+    const cloudSet = new Set(onlineCloud);
     (state.peers || []).forEach(p => {
       const pid = typeof p === 'string' ? p : String(p?.id || '');
       const pname = typeof p === 'string' ? p.slice(0, 12) : String(p?.name || pid.slice(0, 12));
       const row = document.createElement('div');
       row.className = 'peer-row';
+      const left = document.createElement('div');
+      left.style.display = 'flex';
+      left.style.alignItems = 'center';
+      left.style.flexWrap = 'wrap';
+      left.style.gap = '4px 6px';
       const label = document.createElement('strong');
+      label.style.maxWidth = '100%';
       label.textContent = pname;
+      left.appendChild(label);
+      const badges = document.createElement('span');
+      badges.className = 'peer-badges';
+      badges.style.marginLeft = '0';
+      const lanBadge = document.createElement('span');
+      lanBadge.className = 'p-badge lan';
+      lanBadge.textContent = 'LAN';
+      badges.appendChild(lanBadge);
+      if (cloudSet.has(pid)) {
+        const cBadge = document.createElement('span');
+        cBadge.className = 'p-badge cloud';
+        cBadge.textContent = 'Cloud ●';
+        badges.appendChild(cBadge);
+      }
+      left.appendChild(badges);
       const btn = document.createElement('button');
       btn.className = 'btn btn-danger';
-      btn.style.cssText = 'flex:0;padding:5px 10px';
-      btn.textContent = tr('revoke');
+      btn.style.cssText = 'flex:0 0 auto;white-space:nowrap;padding:5px 10px';
+      btn.innerHTML = `<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6"/><path d="M14 11v6"/></svg><span>${tr('revoke')}</span>`;
       btn.onclick = () => revokePeer(pid);
-      row.appendChild(label);
+      row.appendChild(left);
       row.appendChild(btn);
       peersList.appendChild(row);
     });
+    if (lastNearbyDevices !== null) renderNearbyDevices();
   } catch (e) { toast(e.message); }
 }
 
@@ -1048,6 +2808,12 @@ function quickSendHandoff() {
   if (!state?.peers?.length) { openSettings(); return; }
   const sel = document.getElementById('handoffPeerSelect');
   sel.innerHTML = '';
+  const allOpt = document.createElement('option');
+  allOpt.value = '__ALL__';
+  allOpt.textContent = isVi()
+    ? `Tất cả thiết bị (${state.peers.length})`
+    : `All devices (${state.peers.length})`;
+  sel.appendChild(allOpt);
   state.peers.forEach(p => {
     const pid = typeof p === 'string' ? p : String(p?.id || '');
     const pname = typeof p === 'string' ? p.slice(0, 12) : String(p?.name || pid.slice(0, 12));
@@ -1056,10 +2822,30 @@ function quickSendHandoff() {
     opt.textContent = pname;
     sel.appendChild(opt);
   });
+  const pasteLbl = document.getElementById('pasteHandoffLabel');
+  if (pasteLbl) pasteLbl.textContent = isVi() ? 'Dán' : 'Paste';
   const input = document.getElementById('handoffUrlInput');
   input.value = state.safari_url || '';
   document.getElementById('handoffModal').classList.add('open');
   input.focus();
+}
+async function pasteHandoffUrl() {
+  const input = document.getElementById('handoffUrlInput');
+  try {
+    const clip = (await navigator.clipboard.readText() || '').trim();
+    if (clip) {
+      input.value = clip;
+      input.focus();
+      return;
+    }
+  } catch (_) {}
+  const fallback = (state?.live?.latest_clipboard_preview || '').trim();
+  if (fallback) {
+    input.value = fallback;
+    input.focus();
+  } else {
+    toast(isVi() ? 'Clipboard chưa có nội dung để dán' : 'Nothing in clipboard to paste');
+  }
 }
 async function submitHandoffModal() {
   const peer = document.getElementById('handoffPeerSelect').value;
@@ -1071,6 +2857,372 @@ async function submitHandoffModal() {
     toast(tr('sent'));
   } catch (e) { toast(e.message); }
 }
+function fmtBytes(n) {
+  if (n >= 1024 * 1024 * 1024) return `${(n / (1024 * 1024 * 1024)).toFixed(2)} GiB`;
+  if (n >= 1024 * 1024) return `${(n / (1024 * 1024)).toFixed(1)} MiB`;
+  return `${Math.max(1, Math.round(n / 1024))} KiB`;
+}
+function setSendProgress(_label, _pct, _visible) {
+  renderTransferJobs();
+}
+const activeUploadJobs = new Map();
+const seenBatchTransfers = new Map();
+let nextUploadJobSeq = 1;
+let fastTxPollTimer = null;
+
+function ensureFastTxPoll() {
+  if (fastTxPollTimer) return;
+  fastTxPollTimer = setInterval(() => {
+    const rustTx = state?.live?.active_transfers || [];
+    if (activeUploadJobs.size === 0 && rustTx.length === 0) {
+      clearInterval(fastTxPollTimer);
+      fastTxPollTimer = null;
+      return;
+    }
+    loadState().catch(() => {});
+  }, 300);
+}
+
+function escHtml(s) {
+  return String(s == null ? '' : s)
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#39;');
+}
+
+function renderTransferJobs() {
+  const wrap = document.getElementById('sendProgressWrap');
+  const listEl = document.getElementById('transferJobsList');
+  const hdrEl = document.getElementById('transferJobsHeader');
+  const titleEl = document.getElementById('transferJobsTitle');
+  const cancelAllEl = document.getElementById('cancelAllTransfersLbl');
+  if (!wrap || !listEl) return;
+
+  const rustTx = state?.live?.active_transfers || [];
+  const rows = [];
+  const rustSendLabels = new Set();
+  const activeRustIds = new Set();
+
+  for (const t of rustTx) {
+    activeRustIds.add(t.id);
+    if (t.direction === 'send') rustSendLabels.add(t.label);
+    const mbps = t.speed_bps > 0 ? ` · ${(t.speed_bps / 1_000_000).toFixed(1)} MB/s` : '';
+    const arrow = t.direction === 'recv' ? '↓' : '↑';
+    const peerName = t.peer_name || '';
+    seenBatchTransfers.set(t.id, {
+      direction: t.direction,
+      peerName,
+      label: t.label,
+      bytesTotal: t.bytes_total,
+    });
+    rows.push({
+      key: `rust:${t.id}`,
+      rustId: t.id,
+      direction: t.direction,
+      done: false,
+      peerName,
+      arrow,
+      label: `${t.label} · ${fmtBytes(t.bytes_done)} / ${fmtBytes(t.bytes_total)}${mbps}`,
+      pct: Math.min(100, Math.max(0, Math.round(t.percent || 0))),
+    });
+  }
+
+  for (const [jid, job] of activeUploadJobs.entries()) {
+    // Once Rust TransferGuard is actively reporting this filename, avoid duplicating it
+    if (job.phase === 'relay' && rustSendLabels.has(job.filename)) continue;
+    const mbps = job.speedBps > 0 ? ` · ${(job.speedBps / 1_000_000).toFixed(1)} MB/s` : '';
+    const detail = job.phase === 'upload'
+      ? `${job.filename} · ${fmtBytes(job.loaded)} / ${fmtBytes(job.total)}${mbps}`
+      : `${job.filename} · ${isVi() ? 'Đang kết nối LAN…' : 'Connecting LAN…'}`;
+    rows.push({
+      key: `local:${jid}`,
+      localId: jid,
+      direction: 'send',
+      done: false,
+      peerName: '',
+      arrow: '↑',
+      label: detail,
+      pct: job.pct,
+    });
+  }
+
+  const activeCount = rows.length;
+  if (activeCount === 0) {
+    seenBatchTransfers.clear();
+    wrap.style.display = 'none';
+    listEl.innerHTML = '';
+    return;
+  }
+
+  // Keep peers that already finished 100% visible until the rest of the parallel batch completes
+  for (const [tid, meta] of seenBatchTransfers.entries()) {
+    if (!activeRustIds.has(tid)) {
+      rows.push({
+        key: `done:${tid}`,
+        direction: meta.direction,
+        done: true,
+        peerName: meta.peerName,
+        arrow: '✓',
+        label: `${meta.label} · ${fmtBytes(meta.bytesTotal)} · ${isVi() ? 'Hoàn tất' : 'Done'}`,
+        pct: 100,
+      });
+    }
+  }
+
+  wrap.style.display = 'block';
+  if (hdrEl && titleEl && cancelAllEl) {
+    if (rows.length >= 2) {
+      hdrEl.style.display = 'flex';
+      titleEl.textContent = isVi()
+        ? `Đang truyền ${activeCount} / ${rows.length} tác vụ`
+        : `${activeCount} / ${rows.length} active transfers`;
+      cancelAllEl.textContent = isVi() ? 'Hủy tất cả' : 'Cancel all';
+    } else {
+      hdrEl.style.display = 'none';
+    }
+  }
+
+  const cancelTxt = i18nStr('ui.cancel_transfer') || (isVi() ? 'Hủy' : 'Cancel');
+  listEl.innerHTML = rows.map(r => {
+    const barBg = r.done
+      ? '#10B981'
+      : (r.direction === 'recv'
+        ? 'linear-gradient(90deg,#059669,#10B981)'
+        : 'linear-gradient(90deg,#2563EB,#10B981)');
+    const pctColor = (r.done || r.direction === 'recv') ? '#059669' : 'var(--blue)';
+    const peerBadge = r.peerName
+      ? `<span style="display:inline-flex;align-items:center;padding:1px 7px;border-radius:99px;font-size:11px;font-weight:700;flex-shrink:0;background:${r.done ? '#ecfdf5' : '#eff6ff'};color:${r.done ? '#047857' : '#2563eb'};border:1px solid ${r.done ? '#a7f3d0' : '#bfdbfe'}">${escHtml(r.peerName)}</span>`
+      : '';
+    const cancelBtn = r.done ? '' : (() => {
+      const cancelCall = r.rustId
+        ? `cancelSingleTransfer('${escHtml(r.rustId)}', true)`
+        : `cancelSingleTransfer('${escHtml(String(r.localId))}', false)`;
+      return `<button type="button" class="link-btn" style="padding:2px 6px;font-size:11px;color:#dc2626" onclick="${cancelCall}">
+            <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+            <span>${escHtml(cancelTxt)}</span>
+          </button>`;
+    })();
+    return `<div style="display:flex;flex-direction:column;gap:4px">
+      <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:12px">
+        <span style="display:inline-flex;align-items:center;gap:6px;min-width:0;overflow:hidden">
+          <span style="font-weight:800;color:${pctColor};flex-shrink:0">${escHtml(r.arrow || '↑')}</span>
+          ${peerBadge}
+          <span style="font-weight:600;color:${r.done ? '#047857' : 'var(--ink)'};overflow:hidden;text-overflow:ellipsis;white-space:nowrap" title="${escHtml(r.label)}">${escHtml(r.label)}</span>
+        </span>
+        <span style="display:inline-flex;align-items:center;gap:6px;flex-shrink:0">
+          <span style="font-weight:800;color:${pctColor}">${r.pct}%</span>
+          ${cancelBtn}
+        </span>
+      </div>
+      <div style="height:5px;border-radius:99px;background:#e2e8f0;overflow:hidden">
+        <div style="height:100%;width:${r.pct}%;border-radius:99px;background:${barBg};transition:width .15s ease"></div>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+function cancelSingleTransfer(id, isRust) {
+  if (isRust) {
+    api('/api/transfer/cancel', { id }).catch(() => {});
+    // Also abort any matching local XHR waiting for this Rust transfer
+    const rustItem = (state?.live?.active_transfers || []).find(t => t.id === id);
+    if (rustItem) {
+      for (const [jid, job] of activeUploadJobs.entries()) {
+        if (job.filename === rustItem.label) {
+          job.cancelled = true;
+          try { job.xhr?.abort(); } catch (_) {}
+          activeUploadJobs.delete(jid);
+          break;
+        }
+      }
+    }
+  } else {
+    const jid = Number(id);
+    const job = activeUploadJobs.get(jid);
+    if (job) {
+      job.cancelled = true;
+      try { job.xhr?.abort(); } catch (_) {}
+      activeUploadJobs.delete(jid);
+    }
+  }
+  renderTransferJobs();
+  toast(i18nStr('ui.transfer_cancelled'));
+}
+
+function cancelActiveUpload() {
+  for (const [, job] of activeUploadJobs.entries()) {
+    job.cancelled = true;
+    try { job.xhr?.abort(); } catch (_) {}
+  }
+  activeUploadJobs.clear();
+  const active = state?.live?.active_transfers || [];
+  active.forEach(t => {
+    api('/api/transfer/cancel', { id: t.id }).catch(() => {});
+  });
+  renderTransferJobs();
+  toast(i18nStr('ui.transfer_cancelled'));
+}
+
+function launchSingleUploadJob(file) {
+  const kind = (file.type || '').startsWith('video/')
+    ? 'video'
+    : ((file.type || '').startsWith('image/') ? 'image' : 'file');
+  const fname = file.name || 'file.bin';
+  const jid = nextUploadJobSeq++;
+  const tStart = performance.now();
+  const job = {
+    jid,
+    filename: fname,
+    total: file.size,
+    loaded: 0,
+    speedBps: 0,
+    pct: 1,
+    phase: 'upload',
+    cancelled: false,
+    xhr: null,
+  };
+  activeUploadJobs.set(jid, job);
+  renderTransferJobs();
+  ensureFastTxPoll();
+
+  return new Promise((resolve) => {
+    const xhr = new XMLHttpRequest();
+    job.xhr = xhr;
+    xhr.open('POST', `/api/send-media?peer=__ALL__&kind=${kind}&name=${encodeURIComponent(fname)}`);
+    xhr.setRequestHeader('Content-Type', 'application/octet-stream');
+    xhr.upload.onprogress = (e) => {
+      if (e.lengthComputable && e.total > 0) {
+        job.loaded = e.loaded;
+        job.total = e.total;
+        const secs = Math.max(0.05, (performance.now() - tStart) / 1000);
+        job.speedBps = e.loaded / secs;
+        // Localhost HTTP upload is just staging (0..10%); real LAN % comes from Rust TransferGuard
+        job.pct = Math.max(1, Math.min(10, Math.round((e.loaded / e.total) * 10)));
+        renderTransferJobs();
+      }
+    };
+    xhr.upload.onload = () => {
+      job.phase = 'relay';
+      job.pct = Math.max(job.pct, 10);
+      renderTransferJobs();
+      loadState().catch(() => {});
+    };
+    xhr.onabort = () => {
+      activeUploadJobs.delete(jid);
+      renderTransferJobs();
+      resolve({ ok: false, cancelled: true, name: fname });
+    };
+    xhr.onload = () => {
+      activeUploadJobs.delete(jid);
+      renderTransferJobs();
+      let data = {};
+      try { data = JSON.parse(xhr.responseText || '{}'); } catch (_) {}
+      if (xhr.status >= 200 && xhr.status < 300) {
+        resolve({ ok: true, name: fname });
+      } else {
+        resolve({ ok: false, error: data.error || xhr.statusText, name: fname });
+      }
+    };
+    xhr.onerror = () => {
+      activeUploadJobs.delete(jid);
+      renderTransferJobs();
+      resolve({ ok: false, error: 'Network error', name: fname });
+    };
+    xhr.send(file);
+  });
+}
+
+async function uploadMediaFiles(fileList) {
+  const files = Array.from(fileList || []);
+  if (!files.length) return;
+  const valid = [];
+  for (const file of files) {
+    if (state?.account?.sync_mode === 'cloud_only' && !state?.account?.signed_in && file.size > 24 * 1024 * 1024) {
+      toast(`${file.name}: ${i18nStr('ui.media_too_large')}`);
+      continue;
+    }
+    valid.push(file);
+  }
+  if (!valid.length) return;
+  // Launch all picked files concurrently so multiple jobs appear & transfer in parallel!
+  const results = await Promise.all(valid.map(f => launchSingleUploadJob(f)));
+  const okCount = results.filter(r => r.ok).length;
+  const firstErr = results.find(r => !r.ok && !r.cancelled);
+  if (okCount > 0) {
+    toast(valid.length > 1 ? `${tr('sent')} (${okCount}/${valid.length})` : tr('sent'));
+    await loadState();
+  } else if (firstErr) {
+    toast(firstErr.error || 'Error');
+  }
+}
+
+async function openWebShareModal() {
+  try {
+    const info = await api('/api/web-share/start', {});
+    document.getElementById('webShareQr').innerHTML = info.qr_svg || '';
+    document.getElementById('webShareUrl').textContent = info.url || '';
+    document.getElementById('webShareModal').classList.add('open');
+  } catch (e) {
+    toast(e.message);
+  }
+}
+function closeWebShareModal() {
+  document.getElementById('webShareModal').classList.remove('open');
+}
+async function copyWebShareUrl() {
+  const url = document.getElementById('webShareUrl').textContent;
+  if (!url || url === '—') return;
+  await navigator.clipboard.writeText(url);
+  toast(tr('copied'));
+}
+async function stopWebShare() {
+  await api('/api/web-share/stop', {}).catch(() => {});
+  closeWebShareModal();
+  toast(i18nStr('ui.web_share_stopped'));
+}
+async function toggleQuickSave(enabled) {
+  try {
+    await api('/api/settings/quick-save', { enabled });
+  } catch (e) {
+    toast(e.message);
+  }
+}
+
+// Global multi-file drag & drop onto window
+let dragDepth = 0;
+window.addEventListener('dragenter', (e) => {
+  if (e.dataTransfer?.types?.includes('Files')) {
+    e.preventDefault();
+    dragDepth++;
+    const ov = document.getElementById('dropOverlay');
+    if (ov) ov.style.display = 'flex';
+  }
+});
+window.addEventListener('dragover', (e) => {
+  if (e.dataTransfer?.types?.includes('Files')) e.preventDefault();
+});
+window.addEventListener('dragleave', () => {
+  dragDepth = Math.max(0, dragDepth - 1);
+  if (dragDepth === 0) {
+    const ov = document.getElementById('dropOverlay');
+    if (ov) ov.style.display = 'none';
+  }
+});
+window.addEventListener('drop', (e) => {
+  dragDepth = 0;
+  const ov = document.getElementById('dropOverlay');
+  if (ov) ov.style.display = 'none';
+  if (e.dataTransfer?.files?.length) {
+    e.preventDefault();
+    uploadMediaFiles(e.dataTransfer.files);
+  }
+});
+
+// Keep legacy alias for any inline callers
+function uploadMediaFile(input) { return uploadMediaFiles(input?.files); }
+
 async function copyLatestClip() {
   const id = state?.live?.latest_clipboard_id;
   if (id) {
@@ -1121,6 +3273,117 @@ function copyCode() {
   navigator.clipboard.writeText(state.identity.code);
   toast(tr('copied'));
 }
+let lastAutoPinWasOpen = false;
+let lastKnownPeerCount = null;
+let pendingRemotePinIp = null;
+
+function syncAutoPinModal(st) {
+  const modal = document.getElementById('autoPinModal');
+  const ap = st?.live?.active_pin;
+  const peerCount = (st?.peers || []).length;
+  if (ap && ap.requester_name) {
+    const vi = isVi();
+    const isApproval = ap.mode === 'approval';
+    document.getElementById('autoPinTitle').textContent = vi ? 'Yêu cầu kết nối' : 'Connection Request';
+    const digitsBox = document.getElementById('autoPinDigitsBox');
+    const approvalBtns = document.getElementById('autoPinApprovalBtns');
+    const closeBtn = document.getElementById('autoPinCloseBtn');
+    if (isApproval) {
+      document.getElementById('autoPinDesc').textContent = i18nStr('ui.pair_ask_desc').replace('{name}', ap.requester_name);
+      if (digitsBox) digitsBox.style.display = 'none';
+      if (approvalBtns) approvalBtns.style.display = 'flex';
+      if (closeBtn) closeBtn.style.display = 'none';
+      const acc = document.getElementById('pairAcceptLbl');
+      const dec = document.getElementById('pairDeclineLbl');
+      if (acc) acc.textContent = i18nStr('ui.pair_accept');
+      if (dec) dec.textContent = i18nStr('ui.pair_decline');
+    } else {
+      document.getElementById('autoPinDesc').textContent = vi
+        ? `${ap.requester_name} đang muốn ghép nối với máy này. Nhập mã 6 số bên dưới trên thiết bị kia:`
+        : `${ap.requester_name} wants to pair with this device. Enter this 6-digit PIN on the other device:`;
+      document.getElementById('autoPinDigits').textContent = `${ap.pin.slice(0, 3)} ${ap.pin.slice(3)}`;
+      if (digitsBox) digitsBox.style.display = 'block';
+      if (approvalBtns) approvalBtns.style.display = 'none';
+      if (closeBtn) closeBtn.style.display = 'inline-flex';
+    }
+    document.getElementById('autoPinExpire').textContent = vi
+      ? `Tự đóng sau ${ap.expires_in} giây`
+      : `Expires in ${ap.expires_in}s`;
+    modal.classList.add('open');
+    lastAutoPinWasOpen = true;
+  } else {
+    if (lastAutoPinWasOpen) {
+      modal.classList.remove('open');
+      lastAutoPinWasOpen = false;
+      if (peerCount > lastKnownPeerCount) {
+        toast(isVi() ? 'Đã ghép nối thiết bị mới!' : 'New device paired!');
+      }
+    }
+  }
+  if (lastKnownPeerCount !== peerCount && lastKnownPeerCount !== null) {
+    refreshScanListIfVisible();
+  }
+  lastKnownPeerCount = peerCount;
+}
+
+async function respondPairRequest(accept) {
+  try {
+    await api('/api/pair/respond', { accept });
+  } catch (_) {}
+  document.getElementById('autoPinModal').classList.remove('open');
+  lastAutoPinWasOpen = false;
+  if (accept) {
+    setTimeout(() => loadState(), 350);
+  }
+}
+
+let scanRefreshBusy = false;
+function refreshScanListIfVisible() {
+  const list = document.getElementById('appleList');
+  if (!list || !list.children.length || scanRefreshBusy) return;
+  scanRefreshBusy = true;
+  scanApple().finally(() => { scanRefreshBusy = false; });
+}
+
+async function cancelAutoPin() {
+  try { await api('/api/pin/cancel', {}); } catch (_) {}
+  document.getElementById('autoPinModal').classList.remove('open');
+  lastAutoPinWasOpen = false;
+}
+
+async function requestPinOnPeer(ip, name) {
+  if (pendingRemotePinIp && pendingRemotePinIp !== ip) {
+    const prev = pendingRemotePinIp;
+    api('/api/pin/cancel-remote', { ip: prev }).catch(() => {});
+  }
+  document.getElementById('pinIp').value = ip;
+  const targetLabel = name || ip;
+  pendingRemotePinIp = ip;
+  toast(i18nStr('ui.pair_waiting').replace('{name}', targetLabel));
+  try {
+    const res = await api('/api/pair/request-direct', { ip });
+    pendingRemotePinIp = null;
+    const pairedName = res.device_name || targetLabel;
+    toast(i18nStr('ui.pair_success').replace('{name}', pairedName));
+    await loadState();
+    refreshScanListIfVisible();
+  } catch (e) {
+    pendingRemotePinIp = null;
+    const raw = String(e?.message || '');
+    if (raw.includes('declined')) {
+      toast(i18nStr('ui.pair_declined'));
+    } else if (raw.includes('timed out')) {
+      toast(i18nStr('ui.pair_timeout'));
+    } else if (raw.includes('os error 65') || raw.includes('No route to host') || raw.includes('HostUnreachable')) {
+      toast(isVi()
+        ? 'macOS đang chặn quyền Mạng cục bộ (Local Network) — hãy cấp quyền trong Cài đặt hệ thống hoặc bấm kết nối từ phía điện thoại'
+        : 'macOS Local Network permission blocked outgoing LAN — allow it in System Settings or initiate from phone');
+    } else {
+      toast(isVi() ? 'Không kết nối được tới máy kia — hãy kiểm tra cùng Wi-Fi hoặc dùng ghép PIN thủ công' : raw);
+    }
+  }
+}
+
 async function startPin() {
   try {
     const r = await api('/api/pin/start', {});
@@ -1143,20 +3406,22 @@ async function scanLan() {
       row.className = 'peer-row';
       row.style.cursor = 'pointer';
       row.innerHTML = `<strong>${d.name || d.id.slice(0,12)}</strong><span style="color:var(--blue)">${d.ip}</span>`;
-      row.onclick = () => {
-        document.getElementById('pinIp').value = d.ip;
-        document.getElementById('pinCode').focus();
-      };
+      row.onclick = () => requestPinOnPeer(d.ip, d.name);
       list.appendChild(row);
     });
   } catch (e) { toast(e.message); }
 }
 async function connectPin() {
+  const ip = document.getElementById('pinIp').value.trim();
+  const pin = document.getElementById('pinCode').value.trim();
+  if (!ip) { toast(isVi() ? 'Nhập IP máy cần kết nối' : 'Enter device IP'); return; }
+  if (!pin) {
+    await requestPinOnPeer(ip, ip);
+    return;
+  }
   try {
-    await api('/api/pin/connect', {
-      ip: document.getElementById('pinIp').value.trim(),
-      pin: document.getElementById('pinCode').value.trim(),
-    });
+    await api('/api/pin/connect', { ip, pin });
+    pendingRemotePinIp = null;
     document.getElementById('pinCode').value = '';
     toast(tr('sent'));
     loadState();
@@ -1175,44 +3440,115 @@ async function pairDevice() {
   } catch (e) { toast(e.message); }
 }
 async function revokePeer(peer) {
-  try { await api('/api/revoke', { peer }); loadState(); } catch (e) { toast(e.message); }
+  try { await api('/api/revoke', { peer }); await loadState(); } catch (e) { toast(e.message); }
+}
+function renderNearbyDevices() {
+  const list = document.getElementById('appleList');
+  if (!list || lastNearbyDevices === null) return;
+  list.innerHTML = '';
+  if (!lastNearbyDevices.length) {
+    list.innerHTML = `<div style="font-size:12px;color:var(--muted)">${tr('no_apple')}</div>`;
+    return;
+  }
+  const livePairedIds = new Set(
+    (state?.peers || []).map(p => (typeof p === 'string' ? p : String(p?.id || '')))
+  );
+  lastNearbyDevices.forEach(d => {
+    const row = document.createElement('div');
+    row.className = 'peer-row';
+    const tag = d.kind || 'Apple';
+    const paired = d.id ? livePairedIds.has(String(d.id)) : Boolean(d.paired);
+    if (paired) {
+      row.style.background = 'var(--mint-soft)';
+      row.style.border = '1px solid rgba(16,185,129,.22)';
+    }
+    const left = document.createElement('div');
+    left.style.display = 'flex';
+    left.style.flexDirection = 'column';
+    left.style.gap = '2px';
+    const title = document.createElement('strong');
+    title.textContent = `${d.name || d.model} (${tag})`;
+    const addr = document.createElement('span');
+    addr.style.fontSize = '11.5px';
+    addr.style.color = 'var(--muted)';
+    addr.textContent = d.ip || d.addr;
+    left.appendChild(title);
+    left.appendChild(addr);
+    const badge = document.createElement('span');
+    badge.style.fontWeight = '700';
+    badge.style.fontSize = '12px';
+    if (paired) {
+      badge.style.color = '#059669';
+      badge.textContent = isVi() ? '✓ Đã ghép' : '✓ Paired';
+    } else if (tag === 'ICOPY') {
+      badge.style.color = 'var(--blue)';
+      badge.textContent = isVi() ? 'Kết nối' : 'Connect';
+    } else {
+      badge.style.color = 'var(--muted)';
+      badge.textContent = 'Apple';
+    }
+    row.appendChild(left);
+    row.appendChild(badge);
+    if (tag === 'ICOPY' && d.ip) {
+      row.style.cursor = 'pointer';
+      row.onclick = () => {
+        if (paired) {
+          toast(isVi()
+            ? `${d.name || d.ip} đã được kết nối sẵn`
+            : `${d.name || d.ip} is already connected`);
+        } else {
+          requestPinOnPeer(d.ip, d.name);
+        }
+      };
+    }
+    list.appendChild(row);
+  });
 }
 async function scanApple() {
-  toast(tr('scanning'));
+  if (scanInFlight) return;
+  scanInFlight = true;
+  const btn = document.getElementById('scanBtn');
+  const lbl = document.getElementById('scanBtnLabel');
+  if (btn) { btn.classList.add('scanning'); btn.disabled = true; }
+  if (lbl) lbl.textContent = isVi() ? 'Đang quét…' : 'Scanning…';
   try {
     const res = await api('/api/continuity/scan', {});
-    const list = document.getElementById('appleList');
-    list.innerHTML = '';
-    if (!res.devices.length) {
-      list.innerHTML = `<div style="font-size:12px;color:var(--muted)">${tr('no_apple')}</div>`;
-      return;
-    }
-    res.devices.forEach(d => {
-      const row = document.createElement('div');
-      row.className = 'peer-row';
+    const seen = new Set();
+    lastNearbyDevices = (res.devices || []).filter(d => {
       const tag = d.kind || 'Apple';
-      const title = document.createElement('strong');
-      title.textContent = `${d.name || d.model} (${tag})`;
-      const addr = document.createElement('span');
-      addr.style.color = tag === 'ICOPY' ? 'var(--blue)' : 'var(--muted)';
-      addr.textContent = d.ip || d.addr;
-      row.appendChild(title);
-      row.appendChild(addr);
-      if (tag === 'ICOPY' && d.ip) {
-        row.style.cursor = 'pointer';
-        row.onclick = () => {
-          document.getElementById('pinIp').value = d.ip;
-          document.getElementById('pinCode').focus();
-        };
-      }
-      list.appendChild(row);
+      if (tag !== 'ICOPY') return false;
+      const key = `${d.name || d.model}|${d.ip || d.addr}`;
+      if (seen.has(key)) return false;
+      seen.add(key);
+      return true;
     });
-  } catch (e) { toast(e.message); }
+    renderNearbyDevices();
+  } catch (e) {
+    toast(e.message);
+  } finally {
+    scanInFlight = false;
+    if (btn) { btn.classList.remove('scanning'); btn.disabled = false; }
+    if (lbl) lbl.textContent = isVi() ? 'Quét lại' : 'Rescan';
+  }
 }
 async function advertiseBle() {
   try {
     const r = await api('/api/continuity/advertise', {});
-    toast((r.broadcasted ? 'BLE OK: ' : 'BLE: ') + r.hex.slice(0, 18) + '…');
+    const shortHex = (r.hex || '').slice(0, 16) + '…';
+    if (r.broadcasted) {
+      toast(isVi()
+        ? `Đã phát BLE 0x0C qua Bluetooth LE (${shortHex})`
+        : `Broadcasted BLE 0x0C over Bluetooth LE (${shortHex})`);
+    } else if (r.platform === 'windows') {
+      toast(isVi()
+        ? `Đã tạo khung BLE 0x0C (${shortHex}) — máy chưa bật hoặc không có Bluetooth LE`
+        : `Encoded BLE 0x0C (${shortHex}) — Bluetooth LE radio unavailable/off`);
+    } else {
+      toast(isVi()
+        ? `Đã tạo khung BLE 0x0C (${shortHex}) — Mac dùng Continuity có sẵn`
+        : `Encoded BLE 0x0C (${shortHex}) — macOS uses native Continuity`);
+    }
+    loadState();
   } catch (e) { toast(e.message); }
 }
 async function keygen() {
@@ -1234,8 +3570,143 @@ async function importKeys() {
 }
 
 let zoomedImageId = null;
+let zoomScale = 1;
+let zoomTx = 0;
+let zoomTy = 0;
+let activePointers = new Map();
+let lastPinchDist = 0;
+let lastPinchMid = null;
+let dragStart = null;
+let viewedVideoId = null;
+
+function clampZoomPan() {
+  if (zoomScale <= 1) { zoomTx = 0; zoomTy = 0; return; }
+  const stage = document.getElementById('lightboxStage');
+  const img = document.getElementById('lightboxImg');
+  if (!stage || !img) return;
+  const maxTx = Math.max(0, (img.offsetWidth * zoomScale - stage.clientWidth) / 2);
+  const maxTy = Math.max(0, (img.offsetHeight * zoomScale - stage.clientHeight) / 2);
+  zoomTx = Math.min(maxTx, Math.max(-maxTx, zoomTx));
+  zoomTy = Math.min(maxTy, Math.max(-maxTy, zoomTy));
+}
+function applyZoomTransform() {
+  clampZoomPan();
+  const img = document.getElementById('lightboxImg');
+  if (img) img.style.transform = `translate(${zoomTx}px, ${zoomTy}px) scale(${zoomScale})`;
+  const lbl = document.getElementById('zoomPctLabel');
+  if (lbl) lbl.textContent = `${Math.round(zoomScale * 100)}%`;
+}
+function resetZoom() {
+  zoomScale = 1;
+  zoomTx = 0;
+  zoomTy = 0;
+  applyZoomTransform();
+}
+function stepZoom(delta) {
+  zoomScale = Math.min(8, Math.max(1, +(zoomScale + delta).toFixed(2)));
+  if (zoomScale <= 1) { zoomTx = 0; zoomTy = 0; }
+  applyZoomTransform();
+}
+(function initLightboxPanZoom() {
+  const stage = document.getElementById('lightboxStage');
+  if (!stage) return;
+  stage.addEventListener('wheel', (e) => {
+    e.preventDefault();
+    const factor = e.deltaY < 0 ? 1.15 : 1 / 1.15;
+    const next = Math.min(8, Math.max(1, zoomScale * factor));
+    if (next <= 1) {
+      zoomScale = 1; zoomTx = 0; zoomTy = 0;
+    } else {
+      const rect = stage.getBoundingClientRect();
+      const cx = e.clientX - (rect.left + rect.width / 2);
+      const cy = e.clientY - (rect.top + rect.height / 2);
+      const ratio = next / zoomScale;
+      zoomTx = cx - (cx - zoomTx) * ratio;
+      zoomTy = cy - (cy - zoomTy) * ratio;
+      zoomScale = next;
+    }
+    applyZoomTransform();
+  }, { passive: false });
+  stage.addEventListener('dblclick', (e) => {
+    if (zoomScale > 1.05) {
+      resetZoom();
+    } else {
+      const rect = stage.getBoundingClientRect();
+      const cx = e.clientX - (rect.left + rect.width / 2);
+      const cy = e.clientY - (rect.top + rect.height / 2);
+      const next = 2.5;
+      zoomTx = cx - (cx - zoomTx) * (next / zoomScale);
+      zoomTy = cy - (cy - zoomTy) * (next / zoomScale);
+      zoomScale = next;
+      applyZoomTransform();
+    }
+  });
+  stage.addEventListener('pointerdown', (e) => {
+    stage.setPointerCapture(e.pointerId);
+    activePointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+    if (activePointers.size === 1) {
+      dragStart = { x: e.clientX - zoomTx, y: e.clientY - zoomTy };
+      stage.classList.add('dragging');
+    } else if (activePointers.size === 2) {
+      dragStart = null;
+      const pts = [...activePointers.values()];
+      lastPinchDist = Math.hypot(pts[0].x - pts[1].x, pts[0].y - pts[1].y);
+      lastPinchMid = { x: (pts[0].x + pts[1].x) / 2, y: (pts[0].y + pts[1].y) / 2 };
+    }
+  });
+  stage.addEventListener('pointermove', (e) => {
+    if (!activePointers.has(e.pointerId)) return;
+    activePointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+    if (activePointers.size === 2) {
+      const pts = [...activePointers.values()];
+      const dist = Math.hypot(pts[0].x - pts[1].x, pts[0].y - pts[1].y);
+      const mid = { x: (pts[0].x + pts[1].x) / 2, y: (pts[0].y + pts[1].y) / 2 };
+      if (lastPinchDist > 0 && lastPinchMid) {
+        const next = Math.min(8, Math.max(1, zoomScale * (dist / lastPinchDist)));
+        if (next <= 1) {
+          zoomScale = 1; zoomTx = 0; zoomTy = 0;
+        } else {
+          const rect = stage.getBoundingClientRect();
+          const oldFx = lastPinchMid.x - (rect.left + rect.width / 2);
+          const oldFy = lastPinchMid.y - (rect.top + rect.height / 2);
+          const newFx = mid.x - (rect.left + rect.width / 2);
+          const newFy = mid.y - (rect.top + rect.height / 2);
+          const ratio = next / zoomScale;
+          zoomTx = newFx - (oldFx - zoomTx) * ratio;
+          zoomTy = newFy - (oldFy - zoomTy) * ratio;
+          zoomScale = next;
+        }
+        applyZoomTransform();
+      }
+      lastPinchDist = dist;
+      lastPinchMid = mid;
+    } else if (activePointers.size === 1 && dragStart && zoomScale > 1) {
+      zoomTx = e.clientX - dragStart.x;
+      zoomTy = e.clientY - dragStart.y;
+      applyZoomTransform();
+    }
+  });
+  const endPtr = (e) => {
+    activePointers.delete(e.pointerId);
+    if (activePointers.size < 2) {
+      lastPinchDist = 0;
+      lastPinchMid = null;
+    }
+    if (activePointers.size === 1) {
+      const rem = [...activePointers.values()][0];
+      dragStart = { x: rem.x - zoomTx, y: rem.y - zoomTy };
+    } else if (activePointers.size === 0) {
+      dragStart = null;
+      stage.classList.remove('dragging');
+    }
+  };
+  stage.addEventListener('pointerup', endPtr);
+  stage.addEventListener('pointercancel', endPtr);
+})();
+
 function openImageZoom(id, fallbackSrc) {
   zoomedImageId = id || null;
+  resetZoom();
   const el = document.getElementById('lightboxImg');
   el.src = id ? `/api/history/image?id=${encodeURIComponent(id)}` : (fallbackSrc || '');
   el.onerror = () => { if (fallbackSrc) el.src = fallbackSrc; };
@@ -1243,6 +3714,164 @@ function openImageZoom(id, fallbackSrc) {
 }
 function closeImageZoom() {
   document.getElementById('imgLightbox').classList.remove('open');
+  resetZoom();
+}
+let vScale = 1, vPanX = 0, vPanY = 0, vRot = 0, vDrag = false, vDragX = 0, vDragY = 0;
+
+function applyVideoTransform() {
+  const v = document.getElementById('lightboxVideo');
+  const stage = document.getElementById('videoStage');
+  if (!v || !stage) return;
+  let fitScale = 1;
+  if (vRot % 180 !== 0) {
+    const sw = stage.clientWidth || window.innerWidth * 0.92;
+    const sh = stage.clientHeight || window.innerHeight * 0.76;
+    if (sw > 0 && sh > 0) fitScale = Math.min(sw / sh, sh / sw);
+  }
+  const effectiveScale = vScale * fitScale;
+  v.style.transform = `translate(${vPanX}px, ${vPanY}px) rotate(${vRot}deg) scale(${effectiveScale})`;
+  const pctEl = document.getElementById('videoZoomPctLbl');
+  if (pctEl) pctEl.textContent = `${Math.round(vScale * 100)}%`;
+  const rotEl = document.getElementById('videoRotateLbl');
+  if (rotEl) {
+    const base = i18nStr('ui.video_rotate');
+    rotEl.textContent = vRot ? `${base} (${vRot}°)` : base;
+  }
+  stage.style.cursor = vScale > 1 ? (vDrag ? 'grabbing' : 'grab') : 'default';
+}
+
+function resetVideoTransform() {
+  vScale = 1; vPanX = 0; vPanY = 0; vRot = 0;
+  applyVideoTransform();
+}
+
+function stepVideoZoom(delta) {
+  vScale = Math.max(0.5, Math.min(4, Math.round((vScale + delta) * 10) / 10));
+  if (vScale <= 1) { vPanX = 0; vPanY = 0; }
+  applyVideoTransform();
+}
+
+function rotateVideo90() {
+  vRot = (vRot + 90) % 360;
+  vPanX = 0; vPanY = 0;
+  applyVideoTransform();
+}
+
+function toggleVideoFullscreen() {
+  const stage = document.getElementById('videoStage');
+  const v = document.getElementById('lightboxVideo');
+  if (document.fullscreenElement) {
+    document.exitFullscreen().catch(() => {});
+  } else if (stage && stage.requestFullscreen) {
+    stage.requestFullscreen().catch(() => {
+      if (v && v.webkitEnterFullscreen) v.webkitEnterFullscreen();
+    });
+  } else if (v && v.webkitEnterFullscreen) {
+    v.webkitEnterFullscreen();
+  }
+}
+
+(function initVideoStageInteractions() {
+  const stage = document.getElementById('videoStage');
+  if (!stage) return;
+  stage.addEventListener('wheel', (e) => {
+    e.preventDefault();
+    stepVideoZoom(e.deltaY < 0 ? 0.25 : -0.25);
+  }, { passive: false });
+  stage.addEventListener('pointerdown', (e) => {
+    if (vScale <= 1) return;
+    // Allow clicking native video controls at the bottom 54px of the stage
+    const rect = stage.getBoundingClientRect();
+    if (e.clientY > rect.bottom - 54) return;
+    vDrag = true;
+    vDragX = e.clientX - vPanX;
+    vDragY = e.clientY - vPanY;
+    stage.classList.add('dragging');
+    stage.setPointerCapture(e.pointerId);
+  });
+  stage.addEventListener('pointermove', (e) => {
+    if (!vDrag) return;
+    vPanX = e.clientX - vDragX;
+    vPanY = e.clientY - vDragY;
+    applyVideoTransform();
+  });
+  const endDrag = () => {
+    if (!vDrag) return;
+    vDrag = false;
+    stage.classList.remove('dragging');
+    applyVideoTransform();
+  };
+  stage.addEventListener('pointerup', endDrag);
+  stage.addEventListener('pointercancel', endDrag);
+  window.addEventListener('resize', () => {
+    if (document.getElementById('videoLightbox')?.classList.contains('open')) applyVideoTransform();
+  });
+})();
+
+function openVideoModal(id) {
+  viewedVideoId = id;
+  resetVideoTransform();
+  const v = document.getElementById('lightboxVideo');
+  const dl = document.getElementById('videoDownloadLbl');
+  if (dl) dl.textContent = i18nStr('ui.video_open_folder');
+  const oa = document.getElementById('videoOpenAppLbl');
+  if (oa) oa.textContent = i18nStr('ui.video_open_app');
+  const fl = document.getElementById('videoFullLbl');
+  if (fl) fl.textContent = i18nStr('ui.video_fullscreen');
+  v.src = `/api/history/media?id=${encodeURIComponent(id)}`;
+  document.getElementById('videoLightbox').classList.add('open');
+  v.play().catch(() => {});
+}
+async function openHistoryInApp(id) {
+  if (!id) return;
+  try {
+    await api('/api/history/open', { id });
+    toast(isVi() ? 'Đã mở bằng ứng dụng mặc định trên máy' : 'Opened in default system app');
+  } catch (e) {
+    toast(isVi() ? 'Không mở được ứng dụng mặc định — hãy bấm Tải về' : (e.message || 'Could not open in system app'));
+  }
+}
+async function revealHistoryFolder(id) {
+  if (!id) return;
+  try {
+    await api('/api/history/reveal', { id });
+    toast(isVi() ? 'Đã mở thư mục chứa file (Downloads/ICOPY)' : 'Opened folder (Downloads/ICOPY)');
+  } catch (e) {
+    toast(isVi() ? 'Không mở được thư mục chứa file' : (e.message || 'Could not open folder'));
+  }
+}
+function revealLightboxVideo() {
+  revealHistoryFolder(viewedVideoId);
+}
+function openLightboxVideoInApp() {
+  openHistoryInApp(viewedVideoId);
+}
+function closeVideoModal() {
+  if (document.fullscreenElement) {
+    document.exitFullscreen().catch(() => {});
+  }
+  const v = document.getElementById('lightboxVideo');
+  v.pause();
+  v.removeAttribute('src');
+  v.load();
+  resetVideoTransform();
+  document.getElementById('videoLightbox').classList.remove('open');
+}
+function downloadLightboxVideo() {
+  if (!viewedVideoId) return;
+  const a = document.createElement('a');
+  a.href = `/api/history/media?id=${encodeURIComponent(viewedVideoId)}&download=1`;
+  a.download = `icopy_${viewedVideoId.slice(0, 8)}.mp4`;
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+}
+async function copyLightboxVideo() {
+  if (!viewedVideoId) return;
+  try {
+    await api('/api/history/copy', { id: viewedVideoId });
+    toast(tr('copied'));
+  } catch (e) { toast(localizeErr(e.message)); }
 }
 async function copyZoomedImage() {
   if (!zoomedImageId) return;
@@ -1251,23 +3880,162 @@ async function copyZoomedImage() {
     toast(tr('copied'));
   } catch (e) { toast(e.message); }
 }
+let viewedHistoryIdx = null;
+let viewedHistoryUrl = null;
+function openTextViewModal(idx) {
+  const item = state && state.live && state.live.history ? state.live.history[idx] : null;
+  if (!item) return;
+  viewedHistoryIdx = idx;
+  const full = item.full_text != null ? item.full_text : (item.preview || '');
+  const d = item.timestamp ? new Date(item.timestamp * 1000) : null;
+  const hhmm = d ? d.toTimeString().slice(0, 5) : '';
+  const charsLabel = isVi()
+    ? `${full.length.toLocaleString('vi-VN')} ký tự`
+    : `${full.length.toLocaleString('en-US')} chars`;
+  document.getElementById('textViewTitle').textContent = tr('view_title');
+  document.getElementById('textViewMeta').textContent =
+    `${item.direction === 'in' ? tr('dir_in') : tr('dir_out')} · ${item.kind.toUpperCase()}${hhmm ? ' · ' + hhmm : ''} · ${charsLabel}`;
+  const bodyEl = document.getElementById('textViewBody');
+  bodyEl.textContent = full;
+  bodyEl.scrollTop = 0;
+  const trimmed = full.trim();
+  const isUrl = trimmed.startsWith('http://') || trimmed.startsWith('https://');
+  viewedHistoryUrl = isUrl ? trimmed : null;
+  document.getElementById('textViewOpenBtn').style.display = isUrl ? 'inline-flex' : 'none';
+  document.getElementById('textViewModal').classList.add('open');
+}
+function closeTextViewModal() {
+  document.getElementById('textViewModal').classList.remove('open');
+}
+function openViewedUrl() {
+  if (viewedHistoryUrl) window.open(viewedHistoryUrl, '_blank', 'noopener');
+}
+async function copyViewedText() {
+  if (viewedHistoryIdx === null) return;
+  await copyHistoryItem(viewedHistoryIdx);
+}
+let viewedFileItem = null;
+async function openFileModal(idx) {
+  const item = state && state.live && state.live.history ? state.live.history[idx] : null;
+  if (!item) return;
+  const fname = item.full_text || item.preview || 'file.bin';
+  const ext = (fname.includes('.') ? fname.split('.').pop() : '').toLowerCase();
+  const imgExts = new Set(['png', 'jpg', 'jpeg', 'webp', 'gif', 'bmp', 'ico', 'svg']);
+  const vidExts = new Set(['mp4', 'm4v', 'mov', 'webm']);
+  if (imgExts.has(ext)) {
+    openImageZoom(item.id, `/api/history/media?id=${encodeURIComponent(item.id)}`);
+    return;
+  }
+  if (vidExts.has(ext)) {
+    openVideoModal(item.id);
+    return;
+  }
+  viewedFileItem = { id: item.id, name: fname, idx };
+  const d = item.timestamp ? new Date(item.timestamp * 1000) : null;
+  const hhmm = d ? d.toTimeString().slice(0, 5) : '';
+  document.getElementById('fileViewTitle').textContent = fname;
+  document.getElementById('fileViewMeta').textContent =
+    `${item.direction === 'in' ? tr('dir_in') : tr('dir_out')} · ${item.preview || fname}${hhmm ? ' · ' + hhmm : ''}`;
+  const dlLbl = document.getElementById('fileDownloadLbl');
+  if (dlLbl) dlLbl.textContent = isVi() ? 'Mở thư mục' : 'Open folder';
+  const oaLbl = document.getElementById('fileOpenAppLbl');
+  if (oaLbl) oaLbl.textContent = isVi() ? 'Mở bằng ứng dụng' : 'Open in app';
+  const box = document.getElementById('fileViewPreview');
+  box.innerHTML = '';
+  const url = `/api/history/media?id=${encodeURIComponent(item.id)}`;
+  const audioExts = new Set(['mp3', 'm4a', 'wav', 'ogg', 'aac', 'flac']);
+  const textExts = new Set([
+    'txt', 'md', 'json', 'csv', 'log', 'xml', 'yaml', 'yml', 'toml',
+    'js', 'mjs', 'ts', 'tsx', 'jsx', 'rs', 'py', 'kt', 'swift', 'java',
+    'c', 'cpp', 'h', 'hpp', 'sh', 'zsh', 'bash', 'sql', 'css', 'html', 'htm', 'ini', 'conf', 'env'
+  ]);
+  if (ext === 'pdf') {
+    const frame = document.createElement('iframe');
+    frame.src = url;
+    frame.style.cssText = 'width:100%;height:62vh;border:1px solid var(--border);border-radius:14px;background:#fff';
+    box.appendChild(frame);
+  } else if (audioExts.has(ext)) {
+    const audio = document.createElement('audio');
+    audio.controls = true;
+    audio.src = url;
+    audio.style.cssText = 'width:100%;margin:8px 0';
+    box.appendChild(audio);
+  } else if (textExts.has(ext)) {
+    const pre = document.createElement('div');
+    pre.className = 'text-modal-body';
+    pre.style.fontFamily = 'ui-monospace, SFMono-Regular, Menlo, Consolas, monospace';
+    pre.style.fontSize = '12.5px';
+    pre.textContent = isVi() ? 'Đang tải nội dung file…' : 'Loading file content…';
+    box.appendChild(pre);
+    try {
+      const resp = await fetch(url);
+      if (!resp.ok) throw new Error('HTTP ' + resp.status);
+      const raw = await resp.text();
+      pre.textContent = raw.length > 524288
+        ? raw.slice(0, 524288) + (isVi() ? '\n\n… (đã cắt bớt, bấm Tải về để xem toàn bộ)' : '\n\n… (truncated, click Download for full file)')
+        : raw;
+    } catch (e) {
+      pre.textContent = isVi() ? 'Không đọc được xem trước file này.' : 'Could not load file preview.';
+    }
+  } else {
+    const card = document.createElement('div');
+    card.style.cssText = 'display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:28px 16px;background:var(--surface);border:1px solid var(--border);border-radius:16px;text-align:center';
+    card.innerHTML = `
+      <div style="width:56px;height:56px;border-radius:16px;background:var(--blue-soft);color:var(--blue);display:flex;align-items:center;justify-content:center;font-weight:800;font-size:13px">${(ext || 'FILE').slice(0, 4).toUpperCase()}</div>
+      <div style="font-weight:700;font-size:14px;word-break:break-all;color:var(--ink)"></div>
+      <div style="font-size:12.5px;color:var(--muted)">${isVi() ? 'Bấm Mở bằng ứng dụng để mở trực tiếp, hoặc Mở thư mục để xem file trong Downloads/ICOPY.' : 'Click Open in app to launch directly, or Open folder to view in Downloads/ICOPY.'}</div>
+    `;
+    card.children[1].textContent = fname;
+    box.appendChild(card);
+  }
+  document.getElementById('fileViewModal').classList.add('open');
+}
+function closeFileModal() {
+  const box = document.getElementById('fileViewPreview');
+  if (box) box.innerHTML = '';
+  document.getElementById('fileViewModal').classList.remove('open');
+  viewedFileItem = null;
+}
+function openViewedFileInApp() {
+  if (!viewedFileItem) return;
+  openHistoryInApp(viewedFileItem.id);
+}
+function revealViewedFile() {
+  if (!viewedFileItem) return;
+  revealHistoryFolder(viewedFileItem.id);
+}
+function downloadViewedFile() {
+  if (!viewedFileItem) return;
+  const a = document.createElement('a');
+  a.href = `/api/history/media?id=${encodeURIComponent(viewedFileItem.id)}&download=1`;
+  a.download = viewedFileItem.name;
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+}
+async function copyViewedFile() {
+  if (!viewedFileItem) return;
+  await copyHistoryItem(viewedFileItem.idx);
+}
 document.addEventListener('keydown', (e) => {
-  if (e.key === 'Escape') { closeImageZoom(); closeHandoffModal(); closeSettings(); }
+  if (e.key === 'Escape') { closeFileModal(); closeTextViewModal(); closeVideoModal(); closeImageZoom(); closeHandoffModal(); closeSettings(); }
 });
 
 function fitBigScreen() {
   const shell = document.querySelector('.shell');
   if (!shell) return;
   shell.style.transform = '';
+  shell.style.width = '';
+  shell.style.height = '';
   if (window.innerWidth >= 1500 && window.innerHeight >= 900) {
-    const sw = shell.offsetWidth || 1060;
-    const sh = shell.offsetHeight || 720;
     const scale = Math.min(
-      (window.innerWidth - 72) / sw,
-      (window.innerHeight - 72) / sh,
-      2.35
+      window.innerWidth / 1180,
+      window.innerHeight / 780,
+      2.0
     );
     if (scale > 1.05) {
+      shell.style.width = `${(window.innerWidth / scale).toFixed(2)}px`;
+      shell.style.height = `${(window.innerHeight / scale).toFixed(2)}px`;
       shell.style.transform = `scale(${scale.toFixed(3)})`;
     }
   }
@@ -1275,8 +4043,332 @@ function fitBigScreen() {
 window.addEventListener('resize', fitBigScreen);
 window.addEventListener('load', fitBigScreen);
 
+function i18nStr(key, fallback = '') {
+  return state?.lang?.strings?.[key] || fallback || key;
+}
+
+function renderAccountUi(st) {
+  const acc = st?.account;
+  const chip = document.getElementById('accountChip');
+  const chipText = document.getElementById('accountChipText');
+  if (!chip || !acc || acc.enabled === false || !acc.configured) {
+    if (chip) chip.style.display = 'none';
+    return;
+  }
+  chip.style.display = '';
+  chip.classList.remove('locked', 'synced');
+  if (!acc.signed_in) {
+    chipText.innerHTML = `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg> ${i18nStr('auth.sign_in')}`;
+  } else if (!acc.unlocked) {
+    chip.classList.add('locked');
+    chipText.innerHTML = `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg> ${i18nStr('auth.unlock_e2ee')}`;
+  } else {
+    chip.classList.add('synced');
+    const initial = (acc.email || 'U').trim().charAt(0).toUpperCase();
+    const relay = acc.relay_status === 'connected' ? 'Cloud E2EE' : i18nStr('auth.cloud_connecting');
+    chipText.innerHTML = `<span class="acct-avatar">${initial}</span> ${relay}`;
+  }
+
+  // Bind all labels & placeholders directly from locales/<lang>.json (state.lang.strings)
+  const setK = (id, key) => {
+    const el = document.getElementById(id);
+    if (!el) return;
+    const lbl = el.querySelector('.btn-lbl');
+    (lbl || el).textContent = i18nStr(key);
+  };
+  const setP = (id, key) => {
+    const el = document.getElementById(id);
+    if (el) el.placeholder = i18nStr(key);
+  };
+  setK('acctModalTitle', 'auth.modal_title');
+  setK('acctSignInDesc', 'auth.modal_desc');
+  setK('trustZeroLog', 'auth.zero_history');
+  setK('authTabLogin', 'auth.sign_in');
+  setK('authTabReg', 'auth.register');
+  setP('authEmailInput', 'auth.email_placeholder');
+  setP('authPassInput', 'auth.password_placeholder');
+  setK('forgotPassLink', 'auth.forgot_password');
+  setK('authSubmitBtn', authTabMode === 'login' ? 'auth.sign_in' : 'auth.create_account');
+  setK('acctOrLabel', 'auth.or_continue_with');
+  setK('forgotDesc', 'auth.forgot_desc');
+  setP('forgotEmailInput', 'auth.registered_email');
+  setK('sendResetCodeBtn', 'auth.send_reset_code');
+  setP('resetCodeInput', 'auth.enter_reset_code');
+  setP('resetNewPassInput', 'auth.new_password_placeholder');
+  setK('backToLoginBtn', 'auth.back_to_login');
+  setK('selfHostSummaryText', 'auth.configure_server');
+  setK('guestLanBtn', 'auth.guest_lan');
+  setK('privacyLink', 'auth.privacy');
+  setK('termsLink', 'auth.terms');
+  setK('dangerToggleBtn', 'auth.delete_account');
+  setK('syncNowBtn', 'auth.sync_devices');
+  setK('syncModeLabel', 'auth.sync_mode');
+  setK('modeAuto', 'auth.mode_auto');
+  setK('modeLan', 'auth.mode_lan');
+  setK('modeCloud', 'auth.mode_cloud');
+  setK('manageLogoutBtn', 'auth.sign_out');
+  setK('dangerTitle', 'auth.delete_confirm_title');
+  setP('deleteConfirmInput', 'auth.delete_confirm_placeholder');
+  setK('deleteAccountBtn', 'auth.delete_btn');
+
+  const srvInput = document.getElementById('serverUrlInput');
+  if (srvInput && document.activeElement !== srvInput) {
+    srvInput.value = acc.server_url || '';
+  }
+  const base = (acc.server_url || '').trim().replace(/\/$/, '');
+  const legalWrap = document.getElementById('legalLinks');
+  const pLink = document.getElementById('privacyLink');
+  const tLink = document.getElementById('termsLink');
+  if (legalWrap) legalWrap.style.display = base ? '' : 'none';
+  if (pLink && base) pLink.href = `${base}/privacy`;
+  if (tLink && base) tLink.href = `${base}/terms`;
+  if (!base && !acc.signed_in) {
+    document.getElementById('selfHostBox')?.classList.add('open');
+  }
+
+  // Sync visible sub-view when modal is open
+  if (document.getElementById('accountModal')?.classList.contains('open')) {
+    syncAccountModalView(acc);
+  }
+}
+
+function syncAccountModalView(acc) {
+  const show = (id, on) => {
+    const el = document.getElementById(id);
+    if (el) el.style.display = on ? '' : 'none';
+  };
+  const showingGeneratedRk = document.getElementById('generatedRkWrap')?.style.display !== 'none';
+  const hero = document.querySelector('#accountModal .acct-hero');
+  if (!acc || !acc.signed_in) {
+    if (hero) hero.style.display = '';
+    show('acctViewSignIn', true);
+    show('acctViewSetup', false);
+    show('acctViewUnlock', false);
+    show('acctViewManage', false);
+  } else if (!acc.unlocked || showingGeneratedRk) {
+    if (hero) hero.style.display = '';
+    show('acctViewSignIn', false);
+    show('acctViewSetup', !acc.has_vault || showingGeneratedRk);
+    show('acctViewUnlock', acc.has_vault && !showingGeneratedRk);
+    show('acctViewManage', false);
+  } else {
+    if (hero) hero.style.display = 'none';
+    show('acctViewSignIn', false);
+    show('acctViewSetup', false);
+    show('acctViewUnlock', false);
+    show('acctViewManage', true);
+    const email = acc.email || 'ICOPY Account';
+    document.getElementById('manageAvatar').textContent = email.trim().charAt(0).toUpperCase();
+    document.getElementById('manageEmail').textContent = email;
+    const isConn = acc.relay_status === 'connected';
+    const badge = document.getElementById('manageRelayBadge');
+    if (badge) badge.classList.toggle('off', !isConn);
+    document.getElementById('manageMeta').textContent = isConn
+      ? (isVi() ? 'Cloud E2EE đang hoạt động' : 'Cloud E2EE connected')
+      : (isVi() ? 'Đang kết nối Cloud...' : 'Connecting to Cloud...');
+    const delIn = document.getElementById('deleteConfirmInput');
+    if (delIn) delIn.placeholder = isVi() ? 'Nhập DELETE để xác nhận' : 'Type DELETE to confirm';
+    ['auto', 'lan_only', 'cloud_only'].forEach(m => {
+      const id = m === 'auto' ? 'modeAuto' : (m === 'lan_only' ? 'modeLan' : 'modeCloud');
+      document.getElementById(id)?.classList.toggle('active', acc.sync_mode === m);
+    });
+  }
+}
+
+function openAccountModal() {
+  document.getElementById('generatedRkWrap').style.display = 'none';
+  document.getElementById('createVaultBtn').style.display = '';
+  syncAccountModalView(state?.account);
+  document.getElementById('accountModal').classList.add('open');
+}
+function closeAccountModal() {
+  document.getElementById('generatedRkWrap').style.display = 'none';
+  document.getElementById('accountModal').classList.remove('open');
+}
+function toggleForgotView(open) {
+  document.getElementById('acctViewSignIn').style.display = open ? 'none' : '';
+  document.getElementById('acctViewForgot').style.display = open ? '' : 'none';
+  if (open) {
+    const email = (document.getElementById('authEmailInput')?.value || '').trim();
+    if (email) document.getElementById('forgotEmailInput').value = email;
+  }
+}
+const ERR_KEY_MAP = {
+  "Incorrect email or password.": "err.invalid_credentials",
+  "This email is already registered.": "err.email_exists",
+  "Please enter your email address.": "err.missing_email",
+  "Please enter a valid email address.": "err.invalid_email",
+  "Please enter your password.": "err.missing_password",
+  "Please enter your email and password.": "err.missing_email_password",
+  "Password must be at least 8 characters.": "err.password_short",
+  "Password must be between 8 and 128 characters.": "err.password_length",
+  "New password must be at least 8 characters.": "err.new_password_short",
+  "New password must be between 8 and 128 characters.": "err.new_password_length",
+  "Verification code must be 6 digits.": "err.code_6_digits",
+  "Invalid or expired verification code.": "err.code_invalid",
+  "Password reset email is not configured on this server yet.": "err.reset_not_configured",
+  "Failed to send password reset email. Please try again.": "err.reset_send_failed",
+  "Unable to reach the sync server. Please check your internet connection.": "err.network_unreachable",
+  "Invalid credentials or expired session.": "err.invalid_credentials",
+  "Your session has expired. Please sign in again.": "err.session_expired",
+  "You are not signed in.": "err.not_signed_in",
+  "Account not found.": "err.account_not_found",
+  "Sync server URL is not configured.": "err.server_unconfigured",
+  "Too many requests. Please try again in a moment.": "err.rate_limited",
+  "The sync server is temporarily unavailable. Please try again.": "err.server_unavailable",
+  "Google sign-in is not enabled on this server.": "err.google_disabled",
+  "GitHub sign-in is not enabled on this server.": "err.github_disabled",
+  "Apple sign-in is not enabled on this server.": "err.apple_disabled",
+  "peer was not found on the local network": "err.peer_not_found",
+  "invalid web URL": "err.invalid_url",
+  "Load failed": "err.local_fetch_failed",
+  "Failed to fetch": "err.local_fetch_failed",
+};
+function localizeErr(msg) {
+  if (!msg) return '';
+  const text = String(msg).trim();
+  const key = ERR_KEY_MAP[text];
+  if (key) return i18nStr(key, text);
+  if (/http status:\s*401/i.test(text)) return i18nStr('err.invalid_credentials', text);
+  if (/http status:\s*409/i.test(text)) return i18nStr('err.email_exists', text);
+  if (/http status:\s*5\d\d/i.test(text)) return i18nStr('err.server_unavailable', text);
+  if (/timed out|timeout/i.test(text)) return i18nStr('err.timeout', text);
+  return text;
+}
+async function submitForgotPassword() {
+  const email = (document.getElementById('forgotEmailInput')?.value || '').trim();
+  if (!email) { toast(isVi() ? 'Vui lòng nhập email' : 'Please enter your email'); return; }
+  try {
+    await api('/api/auth/forgot-password', { email });
+    document.getElementById('resetCodeBox').style.display = '';
+    toast(isVi() ? 'Đã gửi mã 6 số tới email của bạn!' : 'Sent 6-digit code to your email!');
+  } catch (e) { toast(localizeErr(e.message)); }
+}
+async function submitResetPassword() {
+  const email = (document.getElementById('forgotEmailInput')?.value || '').trim();
+  const code = (document.getElementById('resetCodeInput')?.value || '').trim();
+  const new_password = document.getElementById('resetNewPassInput')?.value || '';
+  try {
+    await api('/api/auth/reset-password', { email, code, new_password });
+    toast(isVi() ? 'Đặt lại mật khẩu thành công! Hãy đăng nhập.' : 'Password reset! You can sign in now.');
+    toggleForgotView(false);
+  } catch (e) { toast(localizeErr(e.message)); }
+}
+let authTabMode = 'login';
+function setAuthTab(mode) {
+  authTabMode = mode;
+  document.getElementById('authTabLogin')?.classList.toggle('active', mode === 'login');
+  document.getElementById('authTabReg')?.classList.toggle('active', mode === 'register');
+  const forgotLink = document.getElementById('forgotPassLink');
+  if (forgotLink) forgotLink.style.display = mode === 'login' ? '' : 'none';
+  const btn = document.getElementById('authSubmitBtn');
+  if (btn) {
+    const lbl = btn.querySelector('.btn-lbl') || btn;
+    lbl.textContent = i18nStr(mode === 'login' ? 'auth.sign_in' : 'auth.create_account');
+  }
+}
+async function submitPasswordAuth() {
+  const email = (document.getElementById('authEmailInput')?.value || '').trim();
+  const password = document.getElementById('authPassInput')?.value || '';
+  if (!email || !password) {
+    toast(isVi() ? 'Nhập đầy đủ email và mật khẩu' : 'Enter email and password');
+    return;
+  }
+  const endpoint = authTabMode === 'register' ? '/api/auth/register' : '/api/auth/password-login';
+  try {
+    await api(endpoint, { email, password });
+    document.getElementById('authPassInput').value = '';
+    toast(authTabMode === 'register'
+      ? (isVi() ? 'Đăng ký thành công! Đã bật đồng bộ Cloud.' : 'Account created! Cloud sync active.')
+      : (isVi() ? 'Đăng nhập thành công!' : 'Signed in!'));
+    await loadState();
+    syncAccountModalView(state?.account);
+  } catch (e) { toast(localizeErr(e.message)); }
+}
+async function startOAuth(provider) {
+  try {
+    await api('/api/auth/login', { provider });
+    toast(isVi() ? 'Đã mở trình duyệt để đăng nhập...' : 'Opened browser to sign in...');
+  } catch (e) { toast(e.message); }
+}
+async function saveServerUrl() {
+  const url = document.getElementById('serverUrlInput').value.trim();
+  if (!url) return;
+  try {
+    await api('/api/auth/server-url', { server_url: url });
+    toast(isVi() ? 'Đã lưu URL máy chủ đồng bộ' : 'Saved sync server URL');
+    loadState();
+  } catch (e) { toast(e.message); }
+}
+async function submitSetupVault() {
+  const passphrase = document.getElementById('setupPassphrase').value.trim();
+  try {
+    const res = await api('/api/auth/setup-vault', { passphrase: passphrase || null });
+    document.getElementById('generatedRkText').textContent = res.recovery_key;
+    document.getElementById('generatedRkWrap').style.display = '';
+    document.getElementById('createVaultBtn').style.display = 'none';
+    document.getElementById('rkSavedCheck').checked = false;
+    document.getElementById('finishSetupBtn').disabled = true;
+    loadState();
+  } catch (e) { toast(e.message); }
+}
+function copyGeneratedRk() {
+  const rk = document.getElementById('generatedRkText').textContent;
+  navigator.clipboard?.writeText(rk);
+  toast(tr('copied'));
+}
+async function submitUnlockVault() {
+  const passphrase = document.getElementById('unlockPassInput').value.trim();
+  const recovery_key = document.getElementById('unlockRkInput').value.trim();
+  try {
+    const res = await api('/api/auth/unlock', {
+      passphrase: passphrase || null,
+      recovery_key: recovery_key || null,
+    });
+    const n = res?.sync?.trusted?.length || 0;
+    toast(isVi() ? `Đã mở khóa E2EE & ghép ${n} thiết bị` : `E2EE unlocked & paired ${n} devices`);
+    closeAccountModal();
+    loadState();
+  } catch (e) { toast(e.message); }
+}
+async function syncAccountDevices() {
+  try {
+    const res = await api('/api/auth/sync-devices', {});
+    toast(isVi() ? `Đã đồng bộ (${res.trusted?.length || 0} thiết bị)` : `Synced (${res.trusted?.length || 0} devices)`);
+    loadState();
+  } catch (e) { toast(e.message); }
+}
+async function setSyncMode(sync_mode) {
+  try {
+    await api('/api/auth/sync-mode', { sync_mode });
+    loadState();
+  } catch (e) { toast(e.message); }
+}
+async function doLogout() {
+  try {
+    await api('/api/auth/logout', {});
+    toast(isVi() ? 'Đã đăng xuất' : 'Signed out');
+    closeAccountModal();
+    loadState();
+  } catch (e) { toast(e.message); }
+}
+async function doDeleteAccount() {
+  const val = (document.getElementById('deleteConfirmInput').value || '').trim().toUpperCase();
+  if (val !== 'DELETE' && val !== 'XÓA') {
+    toast(isVi() ? 'Vui lòng nhập DELETE hoặc XÓA để xác nhận' : 'Type DELETE to confirm');
+    return;
+  }
+  try {
+    await api('/api/auth/delete-account', {});
+    document.getElementById('deleteConfirmInput').value = '';
+    toast(isVi() ? 'Đã xóa tài khoản vĩnh viễn' : 'Account permanently deleted');
+    closeAccountModal();
+    loadState();
+  } catch (e) { toast(e.message); }
+}
+
 loadState().then(fitBigScreen);
-setInterval(loadState, 3000);
+setInterval(loadState, 1500);
 </script>
 </body>
 </html>

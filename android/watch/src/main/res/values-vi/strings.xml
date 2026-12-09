@@ -2,6 +2,7 @@
 <!-- Auto-generated from locales/*.json by scripts/sync-android-locales.py -->
 <resources>
     <string name="app_name">ICOPY</string>
+    <string name="app_slogan">Thả mọi thứ. Đồng bộ mọi nơi.</string>
     <string name="watch_choose_device">Chọn thiết bị</string>
     <string name="watch_forward">Chuyển tiếp</string>
     <string name="watch_forward_failed">Nội dung hết hạn hoặc thiết bị đích mất kết nối</string>

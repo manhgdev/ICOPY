@@ -8,11 +8,31 @@ android {
     compileSdk = 35
 
     defaultConfig {
-        applicationId = "local.icopy"
+        applicationId = (project.findProperty("ICOPY_APP_ID") as String?) ?: "local.icopy"
         minSdk = 29
         targetSdk = 35
-        versionCode = 1
-        versionName = "0.1.0"
+        versionCode = ((project.findProperty("ICOPY_WEAR_VERSION_CODE") as String?) ?: "10001").toInt()
+        versionName = (project.findProperty("ICOPY_VERSION_NAME") as String?) ?: "0.1.0"
+    }
+
+    signingConfigs {
+        val storeFilePath = System.getenv("ICOPY_KEYSTORE_PATH")
+        if (!storeFilePath.isNullOrBlank()) {
+            create("release") {
+                storeFile = file(storeFilePath)
+                storePassword = System.getenv("ICOPY_KEYSTORE_PASSWORD") ?: ""
+                keyAlias = System.getenv("ICOPY_KEY_ALIAS") ?: ""
+                keyPassword = System.getenv("ICOPY_KEY_PASSWORD") ?: ""
+            }
+        }
+    }
+
+    buildTypes {
+        release {
+            isMinifyEnabled = true
+            isShrinkResources = true
+            signingConfigs.findByName("release")?.let { signingConfig = it }
+        }
     }
 
     compileOptions {

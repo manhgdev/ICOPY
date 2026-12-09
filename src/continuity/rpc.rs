@@ -36,6 +36,8 @@ impl ContinuityMessage {
                     Kind::Text => UTI_UTF8_TEXT,
                     Kind::Url | Kind::Handoff => UTI_URL,
                     Kind::Image => UTI_PNG,
+                    Kind::Video => "public.movie",
+                    Kind::File => "public.data",
                 };
                 let mut content = BTreeMap::new();
                 content.insert("_uti".to_string(), OpackValue::String(uti.to_string()));

@@ -1,0 +1,46 @@
+{
+  "" : {
+    "const-values" : "/Users/manhg/DEV/TOOL/RUST/ICOPY/apple/build/Build/Intermediates.noindex/ICOPY.build/Release-iphoneos/ICOPY.build/Objects-normal/arm64/ICOPY-primary.swiftconstvalues",
+    "dependencies" : "/Users/manhg/DEV/TOOL/RUST/ICOPY/apple/build/Build/Intermediates.noindex/ICOPY.build/Release-iphoneos/ICOPY.build/Objects-normal/arm64/ICOPY-primary.d",
+    "diagnostics" : "/Users/manhg/DEV/TOOL/RUST/ICOPY/apple/build/Build/Intermediates.noindex/ICOPY.build/Release-iphoneos/ICOPY.build/Objects-normal/arm64/ICOPY-primary.dia",
+    "emit-module-dependencies" : "/Users/manhg/DEV/TOOL/RUST/ICOPY/apple/build/Build/Intermediates.noindex/ICOPY.build/Release-iphoneos/ICOPY.build/Objects-normal/arm64/ICOPY-primary-emit-module.d",
+    "emit-module-diagnostics" : "/Users/manhg/DEV/TOOL/RUST/ICOPY/apple/build/Build/Intermediates.noindex/ICOPY.build/Release-iphoneos/ICOPY.build/Objects-normal/arm64/ICOPY-primary-emit-module.dia",
+    "pch" : "/Users/manhg/DEV/TOOL/RUST/ICOPY/apple/build/Build/Intermediates.noindex/ICOPY.build/Release-iphoneos/ICOPY.build/Objects-normal/arm64/ICOPY-primary-Bridging-header.pch",
+    "swift-dependencies" : "/Users/manhg/DEV/TOOL/RUST/ICOPY/apple/build/Build/Intermediates.noindex/ICOPY.build/Release-iphoneos/ICOPY.build/Objects-normal/arm64/ICOPY-primary.swiftdeps"
+  },
+  "/Users/manhg/DEV/TOOL/RUST/ICOPY/apple/ICOPY/AccountSheetView.swift" : {
+    "index-unit-output-path" : "/ICOPY.build/Release-iphoneos/ICOPY.build/Objects-normal/arm64/AccountSheetView.o",
+    "llvm-bc" : "/Users/manhg/DEV/TOOL/RUST/ICOPY/apple/build/Build/Intermediates.noindex/ICOPY.build/Release-iphoneos/ICOPY.build/Objects-normal/arm64/AccountSheetView.bc",
+    "object" : "/Users/manhg/DEV/TOOL/RUST/ICOPY/apple/build/Build/Intermediates.noindex/ICOPY.build/Release-iphoneos/ICOPY.build/Objects-normal/arm64/AccountSheetView.o"
+  },
+  "/Users/manhg/DEV/TOOL/RUST/ICOPY/apple/ICOPY/BiometricKeychain.swift" : {
+    "index-unit-output-path" : "/ICOPY.build/Release-iphoneos/ICOPY.build/Objects-normal/arm64/BiometricKeychain.o",
+    "llvm-bc" : "/Users/manhg/DEV/TOOL/RUST/ICOPY/apple/build/Build/Intermediates.noindex/ICOPY.build/Release-iphoneos/ICOPY.build/Objects-normal/arm64/BiometricKeychain.bc",
+    "object" : "/Users/manhg/DEV/TOOL/RUST/ICOPY/apple/build/Build/Intermediates.noindex/ICOPY.build/Release-iphoneos/ICOPY.build/Objects-normal/arm64/BiometricKeychain.o"
+  },
+  "/Users/manhg/DEV/TOOL/RUST/ICOPY/apple/ICOPY/ContentView.swift" : {
+    "index-unit-output-path" : "/ICOPY.build/Release-iphoneos/ICOPY.build/Objects-normal/arm64/ContentView.o",
+    "llvm-bc" : "/Users/manhg/DEV/TOOL/RUST/ICOPY/apple/build/Build/Intermediates.noindex/ICOPY.build/Release-iphoneos/ICOPY.build/Objects-normal/arm64/ContentView.bc",
+    "object" : "/Users/manhg/DEV/TOOL/RUST/ICOPY/apple/build/Build/Intermediates.noindex/ICOPY.build/Release-iphoneos/ICOPY.build/Objects-normal/arm64/ContentView.o"
+  },
+  "/Users/manhg/DEV/TOOL/RUST/ICOPY/apple/ICOPY/E2EEUnlockView.swift" : {
+    "index-unit-output-path" : "/ICOPY.build/Release-iphoneos/ICOPY.build/Objects-normal/arm64/E2EEUnlockView.o",
+    "llvm-bc" : "/Users/manhg/DEV/TOOL/RUST/ICOPY/apple/build/Build/Intermediates.noindex/ICOPY.build/Release-iphoneos/ICOPY.build/Objects-normal/arm64/E2EEUnlockView.bc",
+    "object" : "/Users/manhg/DEV/TOOL/RUST/ICOPY/apple/build/Build/Intermediates.noindex/ICOPY.build/Release-iphoneos/ICOPY.build/Objects-normal/arm64/E2EEUnlockView.o"
+  },
+  "/Users/manhg/DEV/TOOL/RUST/ICOPY/apple/ICOPY/ICopyApp.swift" : {
+    "index-unit-output-path" : "/ICOPY.build/Release-iphoneos/ICOPY.build/Objects-normal/arm64/ICopyApp.o",
+    "llvm-bc" : "/Users/manhg/DEV/TOOL/RUST/ICOPY/apple/build/Build/Intermediates.noindex/ICOPY.build/Release-iphoneos/ICOPY.build/Objects-normal/arm64/ICopyApp.bc",
+    "object" : "/Users/manhg/DEV/TOOL/RUST/ICOPY/apple/build/Build/Intermediates.noindex/ICOPY.build/Release-iphoneos/ICOPY.build/Objects-normal/arm64/ICopyApp.o"
+  },
+  "/Users/manhg/DEV/TOOL/RUST/ICOPY/apple/ICOPY/ICopyBridge.swift" : {
+    "index-unit-output-path" : "/ICOPY.build/Release-iphoneos/ICOPY.build/Objects-normal/arm64/ICopyBridge.o",
+    "llvm-bc" : "/Users/manhg/DEV/TOOL/RUST/ICOPY/apple/build/Build/Intermediates.noindex/ICOPY.build/Release-iphoneos/ICOPY.build/Objects-normal/arm64/ICopyBridge.bc",
+    "object" : "/Users/manhg/DEV/TOOL/RUST/ICOPY/apple/build/Build/Intermediates.noindex/ICOPY.build/Release-iphoneos/ICOPY.build/Objects-normal/arm64/ICopyBridge.o"
+  },
+  "/Users/manhg/DEV/TOOL/RUST/ICOPY/apple/build/Build/Intermediates.noindex/ICOPY.build/Release-iphoneos/ICOPY.build/DerivedSources/GeneratedAssetSymbols.swift" : {
+    "index-unit-output-path" : "/ICOPY.build/Release-iphoneos/ICOPY.build/Objects-normal/arm64/GeneratedAssetSymbols.o",
+    "llvm-bc" : "/Users/manhg/DEV/TOOL/RUST/ICOPY/apple/build/Build/Intermediates.noindex/ICOPY.build/Release-iphoneos/ICOPY.build/Objects-normal/arm64/GeneratedAssetSymbols.bc",
+    "object" : "/Users/manhg/DEV/TOOL/RUST/ICOPY/apple/build/Build/Intermediates.noindex/ICOPY.build/Release-iphoneos/ICOPY.build/Objects-normal/arm64/GeneratedAssetSymbols.o"
+  }
+}

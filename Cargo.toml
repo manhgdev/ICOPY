@@ -2,10 +2,18 @@
 name = "icopy"
 version = "0.1.0"
 edition = "2021"
-license = "AGPL-3.0-or-later"
+license = "Apache-2.0"
 
 [lib]
-crate-type = ["rlib", "cdylib"]
+crate-type = ["rlib", "cdylib", "staticlib"]
+
+[features]
+default = ["lan", "continuity-experimental"]
+store = ["lan"]
+store-cloud = ["lan", "cloud"]
+lan = []
+cloud = ["dep:ureq", "dep:tungstenite", "dep:zeroize", "dep:flate2", "dep:aes", "dep:crc32fast"]
+continuity-experimental = []
 
 [dependencies]
 anyhow = "1"
@@ -18,11 +26,18 @@ rustls = { version = "0.23", default-features = false, features = ["ring", "std"
 serde = { version = "1", features = ["derive"] }
 serde_json = "1"
 sha2 = "0.10"
+socket2 = "0.6"
 url = "2"
 uuid = { version = "1", features = ["v4", "serde"] }
-image = { version = "0.25", default-features = false, features = ["png", "jpeg", "webp"] }
+image = { version = "0.25", default-features = false, features = ["png", "jpeg", "webp", "gif", "ico", "bmp"] }
+ureq = { version = "3", optional = true, default-features = false, features = ["rustls-no-provider", "rustls-webpki-roots", "json"] }
+tungstenite = { version = "0.26", optional = true, default-features = false, features = ["handshake", "rustls-tls-webpki-roots"] }
+zeroize = { version = "1", optional = true, features = ["derive"] }
+flate2 = { version = "1.1", optional = true }
+aes = { version = "0.8", optional = true }
+crc32fast = { version = "1", optional = true }
 
-[target.'cfg(not(target_os = "android"))'.dependencies]
+[target.'cfg(all(not(target_os = "android"), not(target_os = "ios")))'.dependencies]
 arboard = { version = "3.6", features = ["wayland-data-control"] }
 open = "5"
 

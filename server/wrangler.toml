@@ -1,0 +1,40 @@
+name = "api"
+main = "src/index.ts"
+compatibility_date = "2025-05-01"
+workers_dev = true
+
+[vars]
+PUBLIC_BASE_URL = "https://api.icopy-sync-server.workers.dev"
+GOOGLE_CLIENT_ID = ""
+GITHUB_CLIENT_ID = ""
+APPLE_CLIENT_ID = ""
+# Secrets to configure via `wrangler secret put`:
+#   JWT_SECRET
+#   GOOGLE_CLIENT_SECRET
+#   GITHUB_CLIENT_SECRET
+#   APPLE_CLIENT_SECRET
+#   REVIEW_DEMO_EMAIL (optional: enables virtual echo device for App Store / Play Store reviewers)
+
+[[d1_databases]]
+binding = "DB"
+database_name = "icopy-sync"
+database_id = "62f8487c-9ad6-4160-ab4d-2900a31af925"
+migrations_dir = "migrations"
+
+[[durable_objects.bindings]]
+name = "ACCOUNT_HUB"
+class_name = "AccountHub"
+
+[[migrations]]
+tag = "v1"
+new_sqlite_classes = ["AccountHub"]
+
+# Ephemeral E2EE media blob store (Free Tier, no credit card, up to 24 MiB, 5-min TTL + instant delete on ACK)
+[[kv_namespaces]]
+binding = "MEDIA_KV"
+id = "7f12866c8eaf436d8110e43f87c5f518"
+
+# Optional upgrade for 100 MiB+ videos (uncomment after enabling R2):
+# [[r2_buckets]]
+# binding = "MEDIA_BUCKET"
+# bucket_name = "icopy-ephemeral-media"

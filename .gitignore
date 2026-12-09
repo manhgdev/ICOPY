@@ -33,8 +33,31 @@ android/phone/src/main/jniLibs/
 # Local secrets & runtime credentials
 .env
 .env.*
+!.env.example
+.dev.vars
+.dev.vars.*
 identity.json
 continuity_keys.json
+account.json
+peers.json
+peer_addrs.json
+peer_names.json
+*.pem
+*.key
+*.p12
+*.mobileprovision
+
+# Cloudflare Worker, Node & Apple / Xcode build outputs
+node_modules/
+.wrangler/
+apple/Frameworks/
+*.xcframework/
+*.xcarchive/
+*.ipa
+*.dmg
+DerivedData/
+xcuserdata/
+*.xcuserstate
 
 # Personal drafts
 BAI_DANG_FACEBOOK.md

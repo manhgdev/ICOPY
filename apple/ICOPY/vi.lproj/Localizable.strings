@@ -1,0 +1,56 @@
+/* ContentView */
+"Drop anything. Sync everywhere." = "Thả mọi thứ. Đồng bộ mọi nơi.";
+"LAN & Cloud E2EE active" = "LAN & Cloud E2EE đang hoạt động";
+"Ready for LAN sync" = "Sẵn sàng đồng bộ LAN";
+"LATEST CLIPBOARD" = "CLIPBOARD GẦN NHẤT";
+"%lld device(s)" = "%lld thiết bị";
+"No clipboard content yet" = "Chưa có nội dung clipboard";
+"Sign in" = "Đăng nhập";
+"Unlock E2EE" = "Mở khóa E2EE";
+"Cloud E2EE" = "Cloud E2EE";
+"Sent to %lld device(s)" = "Đã gửi tới %lld thiết bị";
+"Unlock ICOPY E2EE sync with %@" = "Mở khóa đồng bộ E2EE của ICOPY bằng %@";
+"Unlocked with %@" = "Đã mở khóa bằng %@";
+"E2EE unlocked & devices auto-paired" = "Đã mở khóa E2EE & tự động ghép thiết bị";
+"Account permanently deleted" = "Đã xóa tài khoản vĩnh viễn";
+
+/* AccountSheetView */
+"E2EE Account" = "Tài khoản E2EE";
+"Close" = "Đóng";
+"Automatically pair devices on the same account and sync across networks. Data is end-to-end encrypted and the server never stores history." = "Tự động ghép thiết bị cùng tài khoản và đồng bộ xuyên mạng LAN. Dữ liệu mã hóa đầu cuối, server không lưu lịch sử.";
+"Continue with Google" = "Tiếp tục với Google";
+"Continue with GitHub" = "Tiếp tục với GitHub";
+"Continue without signing in (LAN only)" = "Tiếp tục không đăng nhập (chỉ LAN)";
+"Privacy Policy" = "Chính sách quyền riêng tư";
+"Terms" = "Điều khoản";
+"Account" = "Tài khoản";
+"Biometrics" = "Sinh trắc học";
+"Not enabled" = "Chưa bật";
+"Sync Mode" = "Chế độ đồng bộ";
+"Mode" = "Chế độ";
+"Auto (LAN → Cloud)" = "Tự động (LAN → Cloud)";
+"LAN only" = "Chỉ LAN";
+"Cloud only" = "Chỉ Cloud";
+"Sign out" = "Đăng xuất";
+"Delete account permanently" = "Xóa tài khoản vĩnh viễn";
+"Delete account permanently?" = "Xóa tài khoản vĩnh viễn?";
+"Type DELETE to confirm" = "Nhập DELETE để xác nhận";
+"Cancel" = "Hủy";
+"Delete permanently" = "Xóa vĩnh viễn";
+"All your devices, OAuth links, and E2EE vault data on the server will be deleted immediately and cannot be recovered." = "Toàn bộ thiết bị, liên kết OAuth và khóa E2EE của bạn trên server sẽ bị xóa ngay lập tức và không thể khôi phục.";
+
+/* E2EEUnlockView */
+"Recovery Key" = "Mã khôi phục (Recovery Key)";
+"I have saved my Recovery Key in a safe place" = "Tôi đã lưu Mã khôi phục ở nơi an toàn";
+"Done" = "Hoàn tất";
+"Set up End-to-End Encryption (E2EE)" = "Thiết lập Mã hóa Đầu cuối (E2EE)";
+"Sync passphrase (optional)" = "Mật khẩu đồng bộ (tùy chọn)";
+"Enable quick unlock with %@" = "Bật mở khóa nhanh bằng %@";
+"Create E2EE Vault & Enable Sync" = "Tạo khóa E2EE & Bật đồng bộ";
+"Quick Unlock" = "Mở khóa nhanh";
+"Unlock with %@" = "Mở khóa bằng %@";
+"Unlock with passphrase or Recovery Key" = "Mở khóa bằng mật khẩu hoặc Mã khôi phục";
+"Sync Passphrase" = "Mật khẩu đồng bộ (Sync Passphrase)";
+"Or Recovery Key (ICOPY-XXXXX-...)" = "Hoặc Mã khôi phục (ICOPY-XXXXX-...)";
+"Save to %@ for next time" = "Lưu vào %@ cho lần sau";
+"Unlock & Auto-Pair Devices" = "Mở khóa & Tự động ghép thiết bị";

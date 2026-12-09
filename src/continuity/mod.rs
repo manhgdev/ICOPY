@@ -173,25 +173,36 @@ pub fn status(data_dir: &Path) -> (ContinuityState, &'static str, PathBuf) {
 }
 
 /// Builds an encrypted BLE `0x0C` Handoff advertisement and (on Windows) broadcasts it via WinRT BLE.
+/// Automatically generates local Continuity keys on first use if none exist yet.
 pub fn advertise_ble_handoff(
     data_dir: &Path,
     clipboard_available: bool,
     iv: u16,
     duration: Duration,
 ) -> Result<(ble::HandoffAdvertisement, bool)> {
-    let keys = ContinuityKeyStore::load(data_dir)?;
+    let mut keys = ContinuityKeyStore::load(data_dir).unwrap_or_default();
+    if !keys.has_keys() {
+        keys = ContinuityKeyStore::generate_local(data_dir)?;
+    }
     let key_bytes = keys.handoff_key_bytes()?;
+    let effective_iv = if iv == 0 {
+        let mut buf = [0u8; 2];
+        let _ = SystemRandom::new().fill(&mut buf);
+        u16::from_be_bytes(buf).max(1)
+    } else {
+        iv
+    };
     let status = if clipboard_available {
         ble::FLAG_CLIPBOARD_AVAILABLE | 0x01
     } else {
         0x01
     };
     let plaintext = ble::HandoffPlaintext::for_activity(ble::ACTIVITY_BROWSING_WEB, [0x00, 0x01]);
-    let adv = ble::HandoffAdvertisement::encrypt(&key_bytes, status, iv, &plaintext)?;
+    let adv = ble::HandoffAdvertisement::encrypt(&key_bytes, status, effective_iv, &plaintext)?;
     #[cfg(windows)]
     {
-        windows_ble::publish_handoff(&adv, duration)?;
-        return Ok((adv, true));
+        let broadcasted = windows_ble::publish_handoff(&adv, duration)?;
+        return Ok((adv, broadcasted));
     }
     #[cfg(not(windows))]
     {

@@ -93,6 +93,21 @@ impl Catalog {
         }
     }
 
+    pub fn active_strings(&self) -> BTreeMap<String, String> {
+        let mut merged = BTreeMap::new();
+        if let Some(en) = self.locales.get("en") {
+            for (k, v) in en {
+                merged.insert(k.clone(), v.clone());
+            }
+        }
+        if let Some(active) = self.locales.get(&self.active) {
+            for (k, v) in active {
+                merged.insert(k.clone(), v.clone());
+            }
+        }
+        merged
+    }
+
     pub fn external_dir(&self) -> Option<&Path> {
         self.external_dir.as_deref()
     }
@@ -187,6 +202,10 @@ pub fn current() -> LocaleInfo {
 
 pub fn available() -> Vec<LocaleInfo> {
     global().read().unwrap().available()
+}
+
+pub fn active_strings() -> BTreeMap<String, String> {
+    global().read().unwrap().active_strings()
 }
 
 pub fn external_dir() -> PathBuf {

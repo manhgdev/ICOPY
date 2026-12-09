@@ -1,0 +1,1269 @@
+<!doctype html>
+<html lang="vi" translate="no" class="notranslate">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<meta name="google" content="notranslate" />
+<title>ICOPY — Thả mọi thứ. Đồng bộ mọi nơi.</title>
+<meta name="description" content="ICOPY — Chia sẻ clipboard, văn bản, ảnh, video Full HD và tệp tin tức thì giữa macOS, Windows, Linux, Android, Wear OS và iPhone/iPad. Miễn phí, mã nguồn mở Apache-2.0." />
+<link rel="icon" type="image/svg+xml" href="assets/icopy.svg" />
+<link rel="apple-touch-icon" href="assets/icopy-512.png" />
+<style>
+  :root {
+    --bg: #f4f8fc;
+    --card: #ffffff;
+    --surface: #f1f5f9;
+    --ink: #0f172a;
+    --text: #1e293b;
+    --muted: #64748b;
+    --border: rgba(15, 23, 42, 0.08);
+    --blue: #2563eb;
+    --blue-dark: #1d4ed8;
+    --blue-soft: #eff6ff;
+    --mint: #10b981;
+    --mint-dark: #059669;
+    --mint-soft: #ecfdf5;
+    --grad: linear-gradient(135deg, #2563eb, #10b981);
+    --shadow-sm: 0 2px 10px rgba(15, 23, 42, 0.05);
+    --shadow-md: 0 14px 40px rgba(15, 23, 42, 0.08);
+    --shadow-lg: 0 28px 70px rgba(15, 23, 42, 0.14);
+    --radius: 22px;
+  }
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body {
+    margin: 0;
+    font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", Roboto, Inter, sans-serif;
+    background:
+      radial-gradient(900px 500px at 12% -10%, rgba(37, 99, 235, 0.10), transparent 60%),
+      radial-gradient(800px 460px at 88% 0%, rgba(16, 185, 129, 0.10), transparent 60%),
+      var(--bg);
+    color: var(--text);
+    line-height: 1.6;
+    -webkit-font-smoothing: antialiased;
+  }
+  a { color: inherit; text-decoration: none; }
+  .container {
+    width: 100%;
+    max-width: 1120px;
+    margin: 0 auto;
+    padding: 0 22px;
+  }
+
+  /* Sticky Frosted Navbar */
+  .nav-wrap {
+    position: sticky;
+    top: 0;
+    z-index: 50;
+    background: rgba(244, 248, 252, 0.82);
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
+    border-bottom: 1px solid var(--border);
+  }
+  .nav {
+    height: 68px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+  }
+  .brand {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    font-weight: 800;
+    font-size: 20px;
+    letter-spacing: -0.4px;
+    color: var(--ink);
+  }
+  .brand-icon {
+    width: 38px;
+    height: 38px;
+    border-radius: 12px;
+    background: var(--grad);
+    display: grid;
+    place-items: center;
+    color: #fff;
+    box-shadow: 0 6px 18px rgba(37, 99, 235, 0.28);
+  }
+  .nav-links {
+    display: flex;
+    align-items: center;
+    gap: 26px;
+    font-size: 14.5px;
+    font-weight: 600;
+    color: var(--muted);
+  }
+  .nav-links a { transition: color .15s; }
+  .nav-links a:hover { color: var(--blue); }
+  .nav-actions {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  /* Buttons (all with crisp icons) */
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    border: 0;
+    border-radius: 999px;
+    padding: 10px 18px;
+    font: inherit;
+    font-size: 14px;
+    font-weight: 700;
+    cursor: pointer;
+    white-space: nowrap;
+    transition: transform .15s ease, box-shadow .15s ease, background .15s ease;
+  }
+  .btn:hover { transform: translateY(-1px); }
+  .btn:active { transform: translateY(0); }
+  .btn svg { flex-shrink: 0; }
+  .btn-primary {
+    background: var(--grad);
+    color: #fff;
+    box-shadow: 0 10px 26px rgba(37, 99, 235, 0.28);
+  }
+  .btn-primary:hover { box-shadow: 0 14px 32px rgba(37, 99, 235, 0.36); }
+  .btn-soft {
+    background: #fff;
+    color: var(--ink);
+    border: 1px solid var(--border);
+    box-shadow: var(--shadow-sm);
+  }
+  .btn-soft:hover { background: var(--surface); }
+  .btn-lg {
+    padding: 13px 24px;
+    font-size: 15.5px;
+  }
+  .lang-btn {
+    padding: 8px 13px;
+    font-size: 13px;
+    background: #fff;
+    color: var(--text);
+    border: 1px solid var(--border);
+  }
+
+  /* Hero Section (LocalSend-inspired split editorial hero) */
+  .hero {
+    padding: 72px 0 64px;
+    position: relative;
+    overflow: hidden;
+  }
+  .hero-grid {
+    display: grid;
+    grid-template-columns: 0.92fr 1.08fr;
+    gap: 48px;
+    align-items: center;
+  }
+  .hero-visual {
+    position: relative;
+    height: 340px;
+    display: grid;
+    place-items: center;
+  }
+  .hero-emblem {
+    position: relative;
+    width: 156px;
+    height: 156px;
+    display: grid;
+    place-items: center;
+  }
+  .hero-emblem::before,
+  .hero-emblem::after {
+    content: "";
+    position: absolute;
+    inset: -34px;
+    border-radius: 50%;
+    border: 2px solid rgba(37, 99, 235, 0.20);
+    animation: pulseRing 3.6s ease-out infinite;
+  }
+  .hero-emblem::after {
+    inset: -74px;
+    border-color: rgba(16, 185, 129, 0.22);
+    animation-delay: 1.4s;
+  }
+  @keyframes pulseRing {
+    0% { transform: scale(0.82); opacity: 0.95; }
+    100% { transform: scale(1.22); opacity: 0; }
+  }
+  .hero-logo {
+    position: relative;
+    z-index: 2;
+    width: 128px;
+    height: 128px;
+    border-radius: 36px;
+    background: var(--grad);
+    color: #fff;
+    display: grid;
+    place-items: center;
+    box-shadow: 0 24px 60px rgba(37, 99, 235, 0.34);
+  }
+  .orbit-pill {
+    position: absolute;
+    z-index: 3;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 8px 14px;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.92);
+    backdrop-filter: blur(8px);
+    border: 1px solid rgba(15, 23, 42, 0.08);
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--ink);
+    box-shadow: 0 10px 28px rgba(15, 23, 42, 0.10);
+  }
+  .orbit-pill .dot { width: 8px; height: 8px; border-radius: 50%; }
+  .orbit-1 { top: 22px; left: 16px; }
+  .orbit-2 { top: 28px; right: 12px; }
+  .orbit-3 { bottom: 26px; left: 10px; }
+  .orbit-4 { bottom: 20px; right: 18px; }
+  .hero-copy { text-align: left; }
+  .hero-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 6px 14px;
+    border-radius: 999px;
+    background: var(--mint-soft);
+    border: 1px solid rgba(16, 185, 129, 0.26);
+    color: #047857;
+    font-size: 13px;
+    font-weight: 700;
+    margin-bottom: 18px;
+  }
+  .dot-live {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: var(--mint);
+    box-shadow: 0 0 0 4px rgba(16, 185, 129, 0.2);
+  }
+  .hero h1 {
+    margin: 0 0 16px;
+    font-size: clamp(36px, 5vw, 58px);
+    line-height: 1.06;
+    font-weight: 850;
+    letter-spacing: -1.4px;
+    color: var(--ink);
+  }
+  .grad-text {
+    background: var(--grad);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+  }
+  .hero p.lead {
+    margin: 0 0 28px;
+    max-width: 560px;
+    font-size: clamp(16px, 1.8vw, 18.5px);
+    color: var(--muted);
+    font-weight: 500;
+  }
+  .hero-cta {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-bottom: 24px;
+  }
+  .trust-strip {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 8px 18px;
+    font-size: 13.5px;
+    font-weight: 600;
+    color: var(--muted);
+  }
+  .trust-item {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .trust-item svg { color: var(--mint-dark); }
+
+  /* Showcase (Desktop + Mobile Preview) */
+  .showcase {
+    padding: 24px 0 72px;
+  }
+  .showcase-stage {
+    position: relative;
+    display: grid;
+    grid-template-columns: 1.45fr 0.72fr;
+    gap: 24px;
+    align-items: end;
+    background: linear-gradient(180deg, rgba(255,255,255,0.85), rgba(255,255,255,0.55));
+    border: 1px solid var(--border);
+    border-radius: 30px;
+    padding: 28px;
+    box-shadow: var(--shadow-md);
+  }
+  .device-frame {
+    background: #fff;
+    border-radius: 20px;
+    border: 1px solid var(--border);
+    box-shadow: var(--shadow-lg);
+    overflow: hidden;
+  }
+  .win-bar {
+    height: 34px;
+    padding: 0 14px;
+    background: #f8fafc;
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .win-dots { display: flex; gap: 6px; }
+  .win-dots span { width: 10px; height: 10px; border-radius: 50%; display: block; }
+  .win-dots span:nth-child(1) { background: #ff5f57; }
+  .win-dots span:nth-child(2) { background: #febc2e; }
+  .win-dots span:nth-child(3) { background: #28c840; }
+  .win-title { font-size: 12px; font-weight: 600; color: var(--muted); }
+  .device-frame img {
+    width: 100%;
+    height: auto;
+    display: block;
+  }
+  .phone-frame {
+    max-width: 310px;
+    margin: 0 auto;
+    border-radius: 30px;
+    padding: 10px;
+    background: #0f172a;
+    box-shadow: var(--shadow-lg);
+  }
+  .phone-frame img {
+    width: 100%;
+    height: auto;
+    border-radius: 22px;
+    display: block;
+  }
+  .showcase-chips {
+    display: flex;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-top: 22px;
+  }
+  .cap-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    padding: 7px 14px;
+    border-radius: 999px;
+    background: #fff;
+    border: 1px solid var(--border);
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--ink);
+    box-shadow: var(--shadow-sm);
+  }
+  .cap-chip svg { color: var(--blue); }
+
+  /* Section Headers */
+  section { padding: 68px 0; }
+  .sec-head {
+    text-align: center;
+    max-width: 660px;
+    margin: 0 auto 44px;
+  }
+  .sec-kicker {
+    display: inline-block;
+    font-size: 12.5px;
+    font-weight: 800;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--blue);
+    margin-bottom: 10px;
+  }
+  .sec-head h2 {
+    margin: 0 0 12px;
+    font-size: clamp(28px, 3.6vw, 40px);
+    line-height: 1.15;
+    letter-spacing: -0.8px;
+    color: var(--ink);
+  }
+  .sec-head p {
+    margin: 0;
+    font-size: 16px;
+    color: var(--muted);
+  }
+
+  /* 6-Card Features Grid (LocalSend style) */
+  .feat-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 18px;
+  }
+  .feat-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 26px;
+    box-shadow: var(--shadow-sm);
+    transition: transform .18s ease, box-shadow .18s ease;
+  }
+  .feat-card:hover {
+    transform: translateY(-3px);
+    box-shadow: var(--shadow-md);
+  }
+  .feat-ico {
+    width: 46px;
+    height: 46px;
+    border-radius: 14px;
+    background: var(--blue-soft);
+    color: var(--blue);
+    display: grid;
+    place-items: center;
+    margin-bottom: 16px;
+  }
+  .feat-ico.mint { background: var(--mint-soft); color: var(--mint-dark); }
+  .feat-card h3 {
+    margin: 0 0 8px;
+    font-size: 18px;
+    color: var(--ink);
+  }
+  .feat-card p {
+    margin: 0;
+    font-size: 14.5px;
+    color: var(--muted);
+    line-height: 1.55;
+  }
+
+  /* Download Section (LocalSend OS Selector Tabs) */
+  .dl-box {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 28px;
+    padding: 32px;
+    box-shadow: var(--shadow-md);
+  }
+  .os-tabs {
+    display: flex;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-bottom: 28px;
+  }
+  .os-tab {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 10px 18px;
+    border-radius: 999px;
+    border: 1px solid var(--border);
+    background: var(--surface);
+    color: var(--text);
+    font: inherit;
+    font-size: 14px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: all .15s ease;
+  }
+  .os-tab:hover { background: #e2e8f0; }
+  .os-tab.active {
+    background: var(--grad);
+    color: #fff;
+    border-color: transparent;
+    box-shadow: 0 8px 20px rgba(37, 99, 235, 0.25);
+  }
+  .os-panel {
+    display: grid;
+    grid-template-columns: 1.15fr 0.85fr;
+    gap: 24px;
+    align-items: center;
+  }
+  .os-info h3 {
+    margin: 0 0 8px;
+    font-size: 24px;
+    color: var(--ink);
+  }
+  .os-info p {
+    margin: 0 0 18px;
+    font-size: 15px;
+    color: var(--muted);
+  }
+  .os-btns {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+  .cmd-card {
+    background: #0f172a;
+    color: #e2e8f0;
+    border-radius: 18px;
+    padding: 18px;
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-size: 13px;
+  }
+  .cmd-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 10px;
+    font-family: inherit;
+    font-size: 12px;
+    color: #94a3b8;
+  }
+  .cmd-copy {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    background: rgba(255, 255, 255, 0.1);
+    color: #fff;
+    border: 0;
+    border-radius: 8px;
+    padding: 5px 10px;
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+  }
+  .cmd-copy:hover { background: rgba(255, 255, 255, 0.18); }
+  .cmd-code {
+    margin: 0;
+    white-space: pre-wrap;
+    word-break: break-all;
+    line-height: 1.55;
+    color: #93c5fd;
+  }
+
+  /* 3-Step How It Works */
+  .steps-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 20px;
+  }
+  .step-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 26px;
+    box-shadow: var(--shadow-sm);
+  }
+  .step-num {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 38px;
+    height: 38px;
+    border-radius: 12px;
+    background: var(--grad);
+    color: #fff;
+    font-weight: 800;
+    font-size: 15px;
+    margin-bottom: 14px;
+  }
+  .step-card h3 { margin: 0 0 8px; font-size: 18px; color: var(--ink); }
+  .step-card p { margin: 0; font-size: 14.5px; color: var(--muted); }
+
+  /* Optional Cloud Relay Banner */
+  .cloud-banner {
+    background: linear-gradient(135deg, #0f172a, #1e293b);
+    color: #fff;
+    border-radius: 28px;
+    padding: 40px 36px;
+    display: grid;
+    grid-template-columns: 1.3fr 0.7fr;
+    gap: 28px;
+    align-items: center;
+    box-shadow: var(--shadow-lg);
+  }
+  .cloud-banner h2 {
+    margin: 0 0 10px;
+    font-size: clamp(24px, 3vw, 32px);
+    line-height: 1.2;
+  }
+  .cloud-banner p {
+    margin: 0;
+    color: #cbd5e1;
+    font-size: 15.5px;
+  }
+  .cloud-actions {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    align-items: flex-end;
+  }
+  .cloud-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 5px 12px;
+    border-radius: 999px;
+    background: rgba(16, 185, 129, 0.16);
+    color: #6ee7b7;
+    font-size: 12.5px;
+    font-weight: 700;
+    margin-bottom: 12px;
+  }
+
+  /* Footer */
+  footer {
+    border-top: 1px solid var(--border);
+    padding: 36px 0 46px;
+    margin-top: 32px;
+    font-size: 14px;
+    color: var(--muted);
+  }
+  .foot-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 16px;
+  }
+  .foot-links {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 20px;
+    font-weight: 600;
+  }
+  .foot-links a:hover { color: var(--blue); }
+
+  /* Toast */
+  #toast {
+    position: fixed;
+    bottom: 24px;
+    left: 50%;
+    transform: translateX(-50%) translateY(16px);
+    background: #0f172a;
+    color: #fff;
+    padding: 10px 18px;
+    border-radius: 999px;
+    font-size: 13.5px;
+    font-weight: 600;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity .2s, transform .2s;
+    z-index: 99;
+    box-shadow: 0 12px 30px rgba(15, 23, 42, 0.25);
+  }
+  #toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+  @media (max-width: 900px) {
+    .nav-links { display: none; }
+    .hero-grid,
+    .showcase-stage,
+    .os-panel,
+    .cloud-banner { grid-template-columns: 1fr; }
+    .hero-copy { text-align: center; }
+    .hero p.lead { margin-left: auto; margin-right: auto; }
+    .hero-cta, .trust-strip { justify-content: center; }
+    .hero-visual { height: 260px; }
+    .cloud-actions { align-items: flex-start; }
+    .feat-grid,
+    .steps-grid { grid-template-columns: repeat(2, 1fr); }
+  }
+  @media (max-width: 600px) {
+    .hero { padding: 48px 0 36px; }
+    .feat-grid,
+    .steps-grid { grid-template-columns: 1fr; }
+    .dl-box,
+    .cloud-banner,
+    .showcase-stage { padding: 20px; }
+  }
+</style>
+</head>
+<body>
+
+<header class="nav-wrap">
+  <div class="container nav">
+    <a href="#" class="brand">
+      <span class="brand-icon"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg></span>
+      <span>ICOPY</span>
+    </a>
+    <nav class="nav-links">
+      <a href="#features" data-i18n="nav_features">Tính năng</a>
+      <a href="#download" data-i18n="nav_download">Tải xuống</a>
+      <a href="#how" data-i18n="nav_how">Cách hoạt động</a>
+      <a href="#cloud" data-i18n="nav_cloud">Cloud E2EE</a>
+    </nav>
+    <div class="nav-actions">
+      <button class="btn lang-btn" id="langToggle" onclick="toggleLang()">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>
+        <span id="langLabel">VI · EN</span>
+      </button>
+      <a href="#download" class="btn btn-primary">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+        <span data-i18n="nav_cta">Tải ngay</span>
+      </a>
+    </div>
+  </div>
+</header>
+
+<main>
+  <!-- Hero -->
+  <section class="hero">
+    <div class="container hero-grid">
+      <div class="hero-visual">
+        <span class="orbit-pill orbit-1"><span class="dot" style="background:#2563eb"></span>macOS · Mac</span>
+        <span class="orbit-pill orbit-2"><span class="dot" style="background:#0ea5e9"></span>Windows 11</span>
+        <span class="orbit-pill orbit-3"><span class="dot" style="background:#10b981"></span>Android · Wear OS</span>
+        <span class="orbit-pill orbit-4"><span class="dot" style="background:#6366f1"></span>iPhone · iPad</span>
+        <div class="hero-emblem">
+          <div class="hero-logo">
+            <svg width="64" height="64" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg>
+          </div>
+        </div>
+      </div>
+      <div class="hero-copy">
+        <div class="hero-pill">
+          <span class="dot-live"></span>
+          <span data-i18n="hero_pill">Mã nguồn mở Apache-2.0 · Không quảng cáo · Không theo dõi</span>
+        </div>
+        <h1 data-i18n-html="hero_title">Thả mọi thứ. <span class="grad-text">Đồng bộ mọi nơi.</span></h1>
+        <p class="lead" data-i18n="hero_sub">Chia sẻ clipboard, văn bản, ảnh, video Full HD và tệp tin tức thì giữa macOS, Windows, Linux, Android, Wear OS và iPhone/iPad — chạy thẳng qua Wi-Fi nội bộ không cần Internet.</p>
+        <div class="hero-cta">
+          <a href="#download" class="btn btn-primary btn-lg">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+            <span id="heroDownloadBtn" data-i18n="hero_dl">Tải xuống miễn phí</span>
+          </a>
+          <a href="https://github.com/manhgdev/ICOPY" target="_blank" rel="noopener" class="btn btn-soft btn-lg">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M12 .5C5.65.5.5 5.65.5 12c0 5.08 3.29 9.39 7.86 10.91.57.1.78-.25.78-.55v-2.14c-3.2.7-3.87-1.36-3.87-1.36-.52-1.33-1.28-1.69-1.28-1.69-1.05-.72.08-.7.08-.7 1.16.08 1.77 1.19 1.77 1.19 1.03 1.77 2.71 1.26 3.37.96.1-.75.4-1.26.73-1.55-2.55-.29-5.24-1.28-5.24-5.68 0-1.25.45-2.28 1.18-3.08-.12-.29-.51-1.46.11-3.04 0 0 .97-.31 3.17 1.18a11.03 11.03 0 0 1 5.78 0c2.2-1.49 3.17-1.18 3.17-1.18.62 1.58.23 2.75.11 3.04.74.8 1.18 1.83 1.18 3.08 0 4.41-2.69 5.39-5.25 5.67.41.36.78 1.06.78 2.14v3.17c0 .31.21.66.79.55A11.51 11.51 0 0 0 23.5 12C23.5 5.65 18.35.5 12 .5z"/></svg>
+            <span data-i18n="hero_github">Mã nguồn GitHub</span>
+          </a>
+        </div>
+        <div class="trust-strip">
+          <span class="trust-item">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+            <span data-i18n="trust_1">100% Miễn phí</span>
+          </span>
+          <span class="trust-item">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+            <span data-i18n="trust_2">Không cần tài khoản trên LAN</span>
+          </span>
+          <span class="trust-item">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+            <span data-i18n="trust_3">Mã hóa mTLS + E2EE</span>
+          </span>
+          <span class="trust-item">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+            <span data-i18n="trust_4">Viết bằng Rust siêu nhẹ</span>
+          </span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Live UI Showcase -->
+  <section class="showcase">
+    <div class="container">
+      <div class="showcase-stage">
+        <div class="device-frame">
+          <div class="win-bar">
+            <div class="win-dots"><span></span><span></span><span></span></div>
+            <div class="win-title">ICOPY — macOS · Windows · Linux</div>
+            <div style="width:42px"></div>
+          </div>
+          <img src="assets/desktop.png" alt="ICOPY Desktop UI" loading="lazy" />
+        </div>
+        <div class="phone-frame">
+          <img src="assets/android.png" alt="ICOPY Android UI" loading="lazy" />
+        </div>
+      </div>
+      <div class="showcase-chips">
+        <span class="cap-chip">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+          <span data-i18n="chip_text">Văn bản tới 10 MiB</span>
+        </span>
+        <span class="cap-chip">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg>
+          <span data-i18n="chip_link">Liên kết & Safari Handoff</span>
+        </span>
+        <span class="cap-chip">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg>
+          <span data-i18n="chip_media">Media Full HD & File 24 MiB</span>
+        </span>
+        <span class="cap-chip">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+          <span data-i18n="chip_pin">Ghép nhanh PIN 6 số</span>
+        </span>
+      </div>
+    </div>
+  </section>
+
+  <!-- 6-Card Features Grid -->
+  <section id="features">
+    <div class="container">
+      <div class="sec-head">
+        <span class="sec-kicker" data-i18n="feat_kicker">TÍNH NĂNG CỐT LÕI</span>
+        <h2 data-i18n="feat_title">Đơn giản như AirDrop. Chạy trên mọi thiết bị.</h2>
+        <p data-i18n="feat_sub">Thiết kế theo triết lý nhanh, sạch và tôn trọng quyền riêng tư tuyệt đối — mở máy lên là đồng bộ.</p>
+      </div>
+      <div class="feat-grid">
+        <article class="feat-card">
+          <div class="feat-ico">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.55a11 11 0 0 1 14.08 0"/><path d="M8.53 16.11a6 6 0 0 1 6.95 0"/><line x1="12" y1="20" x2="12.01" y2="20"/></svg>
+          </div>
+          <h3 data-i18n="f1_t">Phi tập trung & Không cần mạng</h3>
+          <p data-i18n="f1_d">Dữ liệu đi thẳng giữa các thiết bị trong cùng mạng Wi-Fi/LAN ở tốc độ tối đa, không cần Internet và không qua máy chủ bên thứ ba.</p>
+        </article>
+        <article class="feat-card">
+          <div class="feat-ico mint">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="3" width="20" height="14" rx="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/></svg>
+          </div>
+          <h3 data-i18n="f2_t">Đa nền tảng toàn diện</h3>
+          <p data-i18n="f2_d">Hỗ trợ macOS, Windows, Linux, Android, Wear OS và cầu nối Apple Continuity tự nhiên cho iPhone & iPad.</p>
+        </article>
+        <article class="feat-card">
+          <div class="feat-ico">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+          </div>
+          <h3 data-i18n="f3_t">Bảo mật mTLS & Mã hóa đầu-cuối</h3>
+          <p data-i18n="f3_d">Mọi gói tin LAN đều được bảo vệ bằng mTLS xác thực vân tay SHA-256. Chế độ Cloud tùy chọn mã hóa E2EE ngay trên thiết bị.</p>
+        </article>
+        <article class="feat-card">
+          <div class="feat-ico mint">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
+          </div>
+          <h3 data-i18n="f4_t">Tự động copy-paste & PIN 6 số</h3>
+          <p data-i18n="f4_d">Tự quét thiết bị xung quanh, ghép 1 chạm bằng mã PIN 6 số. Copy trên Mac hay điện thoại là máy kia sẵn sàng dán ngay lập tức.</p>
+        </article>
+        <article class="feat-card">
+          <div class="feat-ico">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg>
+          </div>
+          <h3 data-i18n="f5_t">Ảnh, Video Full HD & Mọi tệp tin</h3>
+          <p data-i18n="f5_d">Gửi ảnh GIF/PNG/JPEG/HEIC, video Full HD và tệp tin tới 24 MiB có thanh tiến trình %, phóng to ảnh mượt mà và mở trực tiếp bằng app hệ thống.</p>
+        </article>
+        <article class="feat-card">
+          <div class="feat-ico mint">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/></svg>
+          </div>
+          <h3 data-i18n="f6_t">Miễn phí & Mã nguồn mở Apache-2.0</h3>
+          <p data-i18n="f6_d">Lõi Rust siêu gọn, không quảng cáo, không bán dữ liệu. Toàn bộ mã nguồn công khai để bạn tự kiểm tra, đóng góp hoặc tự build.</p>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <!-- Download Matrix (LocalSend-style OS tabs) -->
+  <section id="download">
+    <div class="container">
+      <div class="sec-head">
+        <span class="sec-kicker" data-i18n="dl_kicker">TẢI XUỐNG</span>
+        <h2 data-i18n="dl_title">Cài đặt ICOPY cho mọi thiết bị của bạn</h2>
+        <p data-i18n="dl_sub">Chọn hệ điều hành bên dưới để tải bản cài đặt hoặc build trực tiếp từ mã nguồn.</p>
+      </div>
+      <div class="dl-box">
+        <div class="os-tabs" id="osTabs">
+          <button class="os-tab active" data-os="macos" onclick="selectOs('macos')">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M18.71 19.5c-.83 1.24-1.71 2.45-3.05 2.47-1.34.03-1.77-.79-3.29-.79-1.53 0-2 .77-3.27.82-1.31.05-2.3-1.32-3.14-2.53C4.25 17 2.94 12.45 4.7 9.39c.87-1.52 2.43-2.48 4.12-2.51 1.28-.02 2.5.87 3.29.87.78 0 2.26-1.07 3.81-.91.65.03 2.47.26 3.64 1.98-.09.06-2.17 1.28-2.15 3.81.03 3.02 2.65 4.03 2.68 4.04-.03.07-.42 1.44-1.38 2.83M15.97 6.33c.64-.78 1.08-1.86.96-2.94-.93.04-2.06.62-2.72 1.4-.58.68-1.1 1.78-.96 2.84 1.04.08 2.09-.52 2.72-1.3"/></svg>
+            <span>macOS</span>
+          </button>
+          <button class="os-tab" data-os="windows" onclick="selectOs('windows')">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor"><path d="M3 5.5L10.5 4.4V11.6H3V5.5ZM11.5 4.3L21 3V11.6H11.5V4.3ZM3 12.6H10.5V19.6L3 18.5V12.6ZM11.5 12.6H21V21L11.5 19.7V12.6Z"/></svg>
+            <span>Windows</span>
+          </button>
+          <button class="os-tab" data-os="android" onclick="selectOs('android')">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="2" width="14" height="20" rx="2"/><line x1="12" y1="18" x2="12.01" y2="18"/></svg>
+            <span>Android & Wear OS</span>
+          </button>
+          <button class="os-tab" data-os="linux" onclick="selectOs('linux')">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><polyline points="4 17 10 11 4 5"/><line x1="12" y1="19" x2="20" y2="19"/></svg>
+            <span>Linux</span>
+          </button>
+          <button class="os-tab" data-os="ios" onclick="selectOs('ios')">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="2" width="12" height="20" rx="3"/><line x1="12" y1="18" x2="12.01" y2="18"/></svg>
+            <span>iOS / iPadOS</span>
+          </button>
+        </div>
+
+        <div class="os-panel">
+          <div class="os-info">
+            <h3 id="osTitle">ICOPY cho macOS</h3>
+            <p id="osDesc">Ứng dụng native đóng gói `.app` cho Apple Silicon & Intel, tích hợp cầu nối Apple Continuity và chạy nền siêu nhẹ.</p>
+            <div class="os-btns" id="osBtns"></div>
+          </div>
+          <div class="cmd-card">
+            <div class="cmd-head">
+              <span id="osCmdLabel">Build / Cài nhanh</span>
+              <button class="cmd-copy" onclick="copyOsCmd()">
+                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+                <span data-i18n="copy_btn">Sao chép</span>
+              </button>
+            </div>
+            <pre class="cmd-code" id="osCmd"></pre>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- How It Works -->
+  <section id="how">
+    <div class="container">
+      <div class="sec-head">
+        <span class="sec-kicker" data-i18n="how_kicker">CÁCH HOẠT ĐỘNG</span>
+        <h2 data-i18n="how_title">Bắt đầu trong chưa đầy 30 giây</h2>
+        <p data-i18n="how_sub">Không cần cấu hình phức tạp — chỉ cần cùng Wi-Fi là mọi máy tự tìm thấy nhau.</p>
+      </div>
+      <div class="steps-grid">
+        <div class="step-card">
+          <div class="step-num">01</div>
+          <h3 data-i18n="s1_t">Kết nối chung mạng Wi-Fi</h3>
+          <p data-i18n="s1_d">Mở ICOPY trên máy tính và điện thoại. Ứng dụng tự động phát hiện các thiết bị xung quanh qua mDNS & LAN.</p>
+        </div>
+        <div class="step-card">
+          <div class="step-num">02</div>
+          <h3 data-i18n="s2_t">Ghép 1 chạm bằng mã PIN 6 số</h3>
+          <p data-i18n="s2_d">Chạm vào tên thiết bị và nhập mã 6 số hiện trên máy kia để trao đổi chứng chỉ mTLS bảo mật vĩnh viễn.</p>
+        </div>
+        <div class="step-card">
+          <div class="step-num">03</div>
+          <h3 data-i18n="s3_t">Copy hoặc gửi file tức thì</h3>
+          <p data-i18n="s3_d">Bấm Copy văn bản/ảnh như thường lệ hoặc chọn Gửi file — dữ liệu xuất hiện ngay trên mọi thiết bị đã ghép.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Optional Self-Hosted Cloud E2EE -->
+  <section id="cloud">
+    <div class="container">
+      <div class="cloud-banner">
+        <div>
+          <span class="cloud-pill">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M18 10h-1.26A8 8 0 1 0 9 20h9a5 5 0 0 0 0-10z"/></svg>
+            <span data-i18n="cloud_pill">TÙY CHỌN MỞ RỘNG · ZERO-KNOWLEDGE</span>
+          </span>
+          <h2 data-i18n="cloud_title">Cần đồng bộ khi khác mạng Wi-Fi? Tự host Cloudflare Relay trong 1 lệnh.</h2>
+          <p data-i18n="cloud_desc">ICOPY hoạt động 100% LAN không cần tài khoản. Nếu muốn đồng bộ qua 4G/5G hoặc văn phòng khác nhau, bạn có thể bật Cloud E2EE trên Cloudflare Workers miễn phí của riêng mình.</p>
+        </div>
+        <div class="cloud-actions">
+          <button class="btn btn-primary btn-lg" onclick="copyText('./scripts/setup-cloudflare-sync.sh')">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+            <span>./scripts/setup-cloudflare-sync.sh</span>
+          </button>
+          <a href="#download" class="btn btn-soft" style="background:rgba(255,255,255,0.1);color:#fff;border-color:rgba(255,255,255,0.18)">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+            <span data-i18n="cloud_docs">Xem hướng dẫn tự build</span>
+          </a>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="container foot-row">
+    <div style="display:flex;align-items:center;gap:10px">
+      <span class="brand-icon" style="width:28px;height:28px;border-radius:9px"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg></span>
+      <strong style="color:var(--ink)">ICOPY</strong>
+      <span>·</span>
+      <span data-i18n="foot_license">Giấy phép nguồn mở Apache-2.0</span>
+    </div>
+    <div class="foot-links">
+      <a href="#features" data-i18n="nav_features">Tính năng</a>
+      <a href="#download" data-i18n="nav_download">Tải xuống</a>
+      <a href="https://github.com/manhgdev/ICOPY" target="_blank" rel="noopener">GitHub</a>
+      <a href="https://github.com/manhgdev/ICOPY/releases/latest" target="_blank" rel="noopener">Releases</a>
+      <a href="javascript:void(0)" onclick="toggleLang()" id="footLang">English</a>
+    </div>
+  </div>
+</footer>
+
+<div id="toast"></div>
+
+<script>
+const I18N = {
+  vi: {
+    page_title: "ICOPY — Thả mọi thứ. Đồng bộ mọi nơi.",
+    nav_features: "Tính năng",
+    nav_download: "Tải xuống",
+    nav_how: "Cách hoạt động",
+    nav_cloud: "Cloud E2EE",
+    nav_cta: "Tải ngay",
+    hero_pill: "Mã nguồn mở Apache-2.0 · Không quảng cáo · Không theo dõi",
+    hero_title: 'Thả mọi thứ. <span class="grad-text">Đồng bộ mọi nơi.</span>',
+    hero_sub: "Chia sẻ clipboard, văn bản, ảnh, video Full HD và tệp tin tức thì giữa macOS, Windows, Linux, Android, Wear OS và iPhone/iPad — chạy thẳng qua Wi-Fi nội bộ không cần Internet.",
+    hero_dl: "Tải xuống miễn phí",
+    hero_github: "Mã nguồn GitHub",
+    trust_1: "100% Miễn phí",
+    trust_2: "Không cần tài khoản trên LAN",
+    trust_3: "Mã hóa mTLS + E2EE",
+    trust_4: "Viết bằng Rust siêu nhẹ",
+    chip_text: "Văn bản tới 10 MiB",
+    chip_link: "Liên kết & Safari Handoff",
+    chip_media: "Media Full HD & File 24 MiB",
+    chip_pin: "Ghép nhanh PIN 6 số",
+    feat_kicker: "TÍNH NĂNG CỐT LÕI",
+    feat_title: "Đơn giản như AirDrop. Chạy trên mọi thiết bị.",
+    feat_sub: "Thiết kế theo triết lý nhanh, sạch và tôn trọng quyền riêng tư tuyệt đối — mở máy lên là đồng bộ.",
+    f1_t: "Phi tập trung & Không cần mạng",
+    f1_d: "Dữ liệu đi thẳng giữa các thiết bị trong cùng mạng Wi-Fi/LAN ở tốc độ tối đa, không cần Internet và không qua máy chủ bên thứ ba.",
+    f2_t: "Đa nền tảng toàn diện",
+    f2_d: "Hỗ trợ macOS, Windows, Linux, Android, Wear OS và cầu nối Apple Continuity tự nhiên cho iPhone & iPad.",
+    f3_t: "Bảo mật mTLS & Mã hóa đầu-cuối",
+    f3_d: "Mọi gói tin LAN đều được bảo vệ bằng mTLS xác thực vân tay SHA-256. Chế độ Cloud tùy chọn mã hóa E2EE ngay trên thiết bị.",
+    f4_t: "Tự động copy-paste & PIN 6 số",
+    f4_d: "Tự quét thiết bị xung quanh, ghép 1 chạm bằng mã PIN 6 số. Copy trên Mac hay điện thoại là máy kia sẵn sàng dán ngay lập tức.",
+    f5_t: "Ảnh, Video Full HD & Mọi tệp tin",
+    f5_d: "Gửi ảnh GIF/PNG/JPEG/HEIC, video Full HD và tệp tin tới 24 MiB có thanh tiến trình %, phóng to ảnh mượt mà và mở trực tiếp bằng app hệ thống.",
+    f6_t: "Miễn phí & Mã nguồn mở Apache-2.0",
+    f6_d: "Lõi Rust siêu gọn, không quảng cáo, không bán dữ liệu. Toàn bộ mã nguồn công khai để bạn tự kiểm tra, đóng góp hoặc tự build.",
+    dl_kicker: "TẢI XUỐNG",
+    dl_title: "Cài đặt ICOPY cho mọi thiết bị của bạn",
+    dl_sub: "Chọn hệ điều hành bên dưới để tải bản cài đặt hoặc build trực tiếp từ mã nguồn.",
+    copy_btn: "Sao chép",
+    copied: "Đã sao chép lệnh!",
+    how_kicker: "CÁCH HOẠT ĐỘNG",
+    how_title: "Bắt đầu trong chưa đầy 30 giây",
+    how_sub: "Không cần cấu hình phức tạp — chỉ cần cùng Wi-Fi là mọi máy tự tìm thấy nhau.",
+    s1_t: "Kết nối chung mạng Wi-Fi",
+    s1_d: "Mở ICOPY trên máy tính và điện thoại. Ứng dụng tự động phát hiện các thiết bị xung quanh qua mDNS & LAN.",
+    s2_t: "Ghép 1 chạm bằng mã PIN 6 số",
+    s2_d: "Chạm vào tên thiết bị và nhập mã 6 số hiện trên máy kia để trao đổi chứng chỉ mTLS bảo mật vĩnh viễn.",
+    s3_t: "Copy hoặc gửi file tức thì",
+    s3_d: "Bấm Copy văn bản/ảnh như thường lệ hoặc chọn Gửi file — dữ liệu xuất hiện ngay trên mọi thiết bị đã ghép.",
+    cloud_pill: "TÙY CHỌN MỞ RỘNG · ZERO-KNOWLEDGE",
+    cloud_title: "Cần đồng bộ khi khác mạng Wi-Fi? Tự host Cloudflare Relay trong 1 lệnh.",
+    cloud_desc: "ICOPY hoạt động 100% LAN không cần tài khoản. Nếu muốn đồng bộ qua 4G/5G hoặc văn phòng khác nhau, bạn có thể bật Cloud E2EE trên Cloudflare Workers miễn phí của riêng mình.",
+    cloud_docs: "Xem hướng dẫn tự build",
+    foot_license: "Giấy phép nguồn mở Apache-2.0",
+    foot_lang: "English",
+    os: {
+      macos: {
+        title: "ICOPY cho macOS",
+        desc: "Ứng dụng native đóng gói .app cho Apple Silicon & Intel, chạy nền siêu nhẹ kèm cầu nối Apple Continuity cho iPhone/iPad.",
+        cmdLabel: "Build & đóng gói .app trên macOS",
+        cmd: "./scripts/build-macos-app.sh\ncp -R dist/ICOPY.app /Applications/ICOPY.app\nopen /Applications/ICOPY.app",
+        btns: [
+          { label: "Tải ICOPY.app (Releases)", primary: true, href: "https://github.com/manhgdev/ICOPY/releases/latest" },
+          { label: "Chép lệnh tự build", primary: false, action: () => copyOsCmd() }
+        ]
+      },
+      windows: {
+        title: "ICOPY cho Windows 10 / 11",
+        desc: "Bản chạy đơn file .exe kèm System Tray, chế độ cửa sổ độc lập Edge/Chrome App Mode và tự mở quy tắc Firewall LAN.",
+        cmdLabel: "Cài đặt tự động qua PowerShell",
+        cmd: "powershell -ExecutionPolicy Bypass -File scripts\\install-windows.ps1 -SourceExe dist\\ICOPY-windows-x64.exe",
+        btns: [
+          { label: "Tải Windows x64 (Releases)", primary: true, href: "https://github.com/manhgdev/ICOPY/releases/latest" },
+          { label: "Sao chép lệnh cài", primary: false, action: () => copyOsCmd() }
+        ]
+      },
+      android: {
+        title: "ICOPY cho Android & Wear OS",
+        desc: "Ứng dụng Kotlin + lõi Rust NDK hỗ trợ đủ 3 ABI (arm64-v8a, armeabi-v7a, x86_64), chuẩn trang 16 KB cho Android 15+ và có bản Wear OS.",
+        cmdLabel: "Build APK / AAB Google Play (16 KB)",
+        cmd: "./scripts/build-android.sh\n# Bản chuẩn Google Play (.aab):\n./scripts/build-android.sh --store",
+        btns: [
+          { label: "Tải APK Android (Releases)", primary: true, href: "https://github.com/manhgdev/ICOPY/releases/latest" },
+          { label: "Chép lệnh build AAB", primary: false, action: () => copyText("./scripts/build-android.sh --store") }
+        ]
+      },
+      linux: {
+        title: "ICOPY cho Linux (X11 & Wayland)",
+        desc: "Hỗ trợ đồng bộ clipboard cả X11 lẫn Wayland (wayland-data-control), đi kèm file .desktop tích hợp thanh ứng dụng.",
+        cmdLabel: "Build & chạy trên Linux",
+        cmd: "cargo build --release --locked\n./target/release/icopy ui",
+        btns: [
+          { label: "Build từ nguồn (Cargo)", primary: true, action: () => copyText("cargo build --release --locked && ./target/release/icopy ui") }
+        ]
+      },
+      ios: {
+        title: "ICOPY cho iPhone & iPad",
+        desc: "Đồng bộ tức thì không cần cài app qua cầu nối Apple Continuity từ Mac, hoặc build ứng dụng SwiftUI native kèm XCFramework Rust.",
+        cmdLabel: "Build Apple XCFramework & SwiftUI",
+        cmd: "./scripts/build-apple.sh",
+        btns: [
+          { label: "Build Apple XCFramework", primary: true, action: () => copyText("./scripts/build-apple.sh") }
+        ]
+      }
+    }
+  },
+  en: {
+    page_title: "ICOPY — Drop anything. Sync everywhere.",
+    nav_features: "Features",
+    nav_download: "Download",
+    nav_how: "How it works",
+    nav_cloud: "Cloud E2EE",
+    nav_cta: "Download",
+    hero_pill: "Open Source Apache-2.0 · No Ads · No Tracking",
+    hero_title: 'Drop anything. <span class="grad-text">Sync everywhere.</span>',
+    hero_sub: "Share clipboard text, links, Full HD photos, videos, and files instantly across macOS, Windows, Linux, Android, Wear OS, and iPhone/iPad — directly over local Wi-Fi with zero internet required.",
+    hero_dl: "Download Free",
+    hero_github: "GitHub Source",
+    trust_1: "100% Free",
+    trust_2: "No Account Needed on LAN",
+    trust_3: "mTLS + E2EE Encrypted",
+    trust_4: "Lightweight Rust Core",
+    chip_text: "Text up to 10 MiB",
+    chip_link: "Links & Safari Handoff",
+    chip_media: "Full HD Media & 24 MiB Files",
+    chip_pin: "6-Digit PIN Pairing",
+    feat_kicker: "CORE FEATURES",
+    feat_title: "As effortless as AirDrop. Works on every device.",
+    feat_sub: "Built for speed, clarity, and uncompromising privacy — open ICOPY and your devices sync automatically.",
+    f1_t: "Decentralized & Offline-First",
+    f1_d: "Transfers flow directly between devices on your local Wi-Fi/LAN at full speed — no cloud servers and no internet required.",
+    f2_t: "Truly Cross-Platform",
+    f2_d: "Runs natively on macOS, Windows, Linux, Android, Wear OS, plus seamless Apple Continuity bridging for iPhone & iPad.",
+    f3_t: "mTLS & End-to-End Encryption",
+    f3_d: "Every LAN transfer is protected by mutual TLS with SHA-256 identity verification. Optional Cloud mode adds client-side E2EE.",
+    f4_t: "Instant Auto-Sync & 6-Digit PIN",
+    f4_d: "Auto-discovers nearby devices and pairs in one tap with a 6-digit PIN. Copy on one device, paste immediately on another.",
+    f5_t: "Full HD Media & Any File Format",
+    f5_d: "Send GIF/PNG/JPEG/HEIC photos, Full HD videos, and files up to 24 MiB with live % progress, smooth pinch-zoom, and native Open-in-App.",
+    f6_t: "Free & Open Source (Apache-2.0)",
+    f6_d: "Powered by a tiny Rust engine with zero ads and zero telemetry. Audit, build, or self-host the entire stack yourself.",
+    dl_kicker: "DOWNLOAD",
+    dl_title: "Get ICOPY for all your devices",
+    dl_sub: "Pick your operating system below for installer packages or one-line source builds.",
+    copy_btn: "Copy",
+    copied: "Copied command!",
+    how_kicker: "HOW IT WORKS",
+    how_title: "Up and running in under 30 seconds",
+    how_sub: "Zero manual IP setup — connect to the same Wi-Fi and devices discover each other automatically.",
+    s1_t: "Join the Same Wi-Fi",
+    s1_d: "Open ICOPY on your computer and phone. Devices automatically appear via mDNS & local LAN discovery.",
+    s2_t: "One-Tap 6-Digit PIN Pairing",
+    s2_d: "Tap a nearby device and enter the 6-digit PIN shown on screen to establish permanent mutual TLS trust.",
+    s3_t: "Copy or Send Anything",
+    s3_d: "Copy text/images normally or pick Send file — your content arrives instantly on every paired device.",
+    cloud_pill: "OPTIONAL EXTENSION · ZERO-KNOWLEDGE",
+    cloud_title: "Need sync across different networks? Self-host a Cloudflare Relay in 1 command.",
+    cloud_desc: "ICOPY runs 100% over LAN with no account. When you want cross-network sync over 4G/5G, spin up your own zero-knowledge Cloudflare Workers E2EE relay for free.",
+    cloud_docs: "View build options",
+    foot_license: "Open Source Apache-2.0 License",
+    foot_lang: "Tiếng Việt",
+    os: {
+      macos: {
+        title: "ICOPY for macOS",
+        desc: "Native .app bundle for Apple Silicon & Intel with background sync and built-in Apple Continuity bridging for iPhone/iPad.",
+        cmdLabel: "Build & package .app on macOS",
+        cmd: "./scripts/build-macos-app.sh\ncp -R dist/ICOPY.app /Applications/ICOPY.app\nopen /Applications/ICOPY.app",
+        btns: [
+          { label: "Download ICOPY.app (Releases)", primary: true, href: "https://github.com/manhgdev/ICOPY/releases/latest" },
+          { label: "Copy Build Command", primary: false, action: () => copyOsCmd() }
+        ]
+      },
+      windows: {
+        title: "ICOPY for Windows 10 / 11",
+        desc: "Single-file .exe with System Tray, standalone Edge/Chrome App Mode window, and automatic LAN Firewall setup.",
+        cmdLabel: "Install via PowerShell",
+        cmd: "powershell -ExecutionPolicy Bypass -File scripts\\install-windows.ps1 -SourceExe dist\\ICOPY-windows-x64.exe",
+        btns: [
+          { label: "Download Windows x64 (Releases)", primary: true, href: "https://github.com/manhgdev/ICOPY/releases/latest" },
+          { label: "Copy Install Command", primary: false, action: () => copyOsCmd() }
+        ]
+      },
+      android: {
+        title: "ICOPY for Android & Wear OS",
+        desc: "Native Kotlin + Rust NDK core (arm64-v8a, armeabi-v7a, x86_64) with Android 15+ 16 KB ELF page alignment and Wear OS companion.",
+        cmdLabel: "Build APK / Google Play AAB (16 KB)",
+        cmd: "./scripts/build-android.sh\n# Google Play Store bundle (.aab):\n./scripts/build-android.sh --store",
+        btns: [
+          { label: "Download Android APK (Releases)", primary: true, href: "https://github.com/manhgdev/ICOPY/releases/latest" },
+          { label: "Copy Play Store AAB Cmd", primary: false, action: () => copyText("./scripts/build-android.sh --store") }
+        ]
+      },
+      linux: {
+        title: "ICOPY for Linux (X11 & Wayland)",
+        desc: "Full clipboard sync on both X11 and Wayland (wayland-data-control) with desktop launcher integration.",
+        cmdLabel: "Build & run on Linux",
+        cmd: "cargo build --release --locked\n./target/release/icopy ui",
+        btns: [
+          { label: "Build from Source (Cargo)", primary: true, action: () => copyText("cargo build --release --locked && ./target/release/icopy ui") }
+        ]
+      },
+      ios: {
+        title: "ICOPY for iPhone & iPad",
+        desc: "Zero-app clipboard sync via macOS Continuity Bridge, or build the native SwiftUI app with Rust XCFramework.",
+        cmdLabel: "Build Apple XCFramework & SwiftUI",
+        cmd: "./scripts/build-apple.sh",
+        btns: [
+          { label: "Build Apple XCFramework", primary: true, action: () => copyText("./scripts/build-apple.sh") }
+        ]
+      }
+    }
+  }
+};
+
+let lang = localStorage.getItem('icopy_landing_lang') || ((navigator.language || '').toLowerCase().startsWith('en') ? 'en' : 'vi');
+let currentOs = detectOs();
+
+function detectOs() {
+  const ua = (navigator.userAgent || '').toLowerCase();
+  if (ua.includes('android')) return 'android';
+  if (ua.includes('iphone') || ua.includes('ipad')) return 'ios';
+  if (ua.includes('win')) return 'windows';
+  if (ua.includes('linux')) return 'linux';
+  return 'macos';
+}
+
+function toast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  clearTimeout(window.__toastTimer);
+  window.__toastTimer = setTimeout(() => t.classList.remove('show'), 2200);
+}
+
+function copyText(text) {
+  navigator.clipboard.writeText(text).then(() => toast(I18N[lang].copied)).catch(() => toast(text));
+}
+
+function copyOsCmd() {
+  copyText(I18N[lang].os[currentOs].cmd);
+}
+
+function selectOs(osKey) {
+  currentOs = osKey;
+  document.querySelectorAll('.os-tab').forEach(btn => {
+    btn.classList.toggle('active', btn.dataset.os === osKey);
+  });
+  const info = I18N[lang].os[osKey];
+  document.getElementById('osTitle').textContent = info.title;
+  document.getElementById('osDesc').textContent = info.desc;
+  document.getElementById('osCmdLabel').textContent = info.cmdLabel;
+  document.getElementById('osCmd').textContent = info.cmd;
+  const wrap = document.getElementById('osBtns');
+  wrap.innerHTML = '';
+  info.btns.forEach(b => {
+    const el = b.href ? document.createElement('a') : document.createElement('button');
+    el.className = b.primary ? 'btn btn-primary' : 'btn btn-soft';
+    if (b.href) { el.href = b.href; el.target = '_blank'; el.rel = 'noopener'; }
+    el.innerHTML = b.primary
+      ? `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg><span>${b.label}</span>`
+      : `<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg><span>${b.label}</span>`;
+    if (b.action) el.onclick = b.action;
+    wrap.appendChild(el);
+  });
+}
+
+function applyLang() {
+  const dict = I18N[lang];
+  document.documentElement.lang = lang;
+  document.title = dict.page_title;
+  document.getElementById('langLabel').textContent = lang === 'vi' ? 'VI · EN' : 'EN · VI';
+  document.getElementById('footLang').textContent = dict.foot_lang;
+  document.querySelectorAll('[data-i18n]').forEach(el => {
+    const k = el.getAttribute('data-i18n');
+    if (dict[k]) el.textContent = dict[k];
+  });
+  document.querySelectorAll('[data-i18n-html]').forEach(el => {
+    const k = el.getAttribute('data-i18n-html');
+    if (dict[k]) el.innerHTML = dict[k];
+  });
+  selectOs(currentOs);
+}
+
+function toggleLang() {
+  lang = lang === 'vi' ? 'en' : 'vi';
+  localStorage.setItem('icopy_landing_lang', lang);
+  applyLang();
+}
+
+applyLang();
+</script>
+</body>
+</html>

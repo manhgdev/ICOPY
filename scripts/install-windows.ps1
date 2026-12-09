@@ -1,6 +1,6 @@
 ﻿<#
 .SYNOPSIS
-    Cài đặt ICOPY cho Windows (Desktop App + System Tray + Shortcut + Firewall).
+    Install ICOPY for Windows (Desktop App + System Tray + Shortcuts + Firewall).
 .EXAMPLE
     powershell -ExecutionPolicy Bypass -File .\install-windows.ps1
 #>
@@ -24,13 +24,13 @@ if (-not $SourceExe) {
 }
 
 if (-not $SourceExe -or -not (Test-Path $SourceExe)) {
-    throw "Không tìm thấy file ICOPY-windows-x64.exe hoặc icopy.exe."
+    throw "Could not find ICOPY-windows-x64.exe or icopy.exe."
 }
 
 $installDir = Join-Path $env:LOCALAPPDATA "ICOPY"
 $targetExe  = Join-Path $installDir "icopy.exe"
 
-Write-Host "==> Cài đặt ICOPY vào $installDir ..." -ForegroundColor Cyan
+Write-Host "==> Installing ICOPY into $installDir ..." -ForegroundColor Cyan
 Get-Process icopy -ErrorAction SilentlyContinue | Stop-Process -Force -ErrorAction SilentlyContinue
 Start-Sleep -Milliseconds 300
 
@@ -46,7 +46,7 @@ $s.TargetPath = $targetExe
 $s.WorkingDirectory = $installDir
 $s.IconLocation = "$targetExe,0"
 $s.WindowStyle = 7
-$s.Description = "ICOPY — Copy ở đây. Dán ở kia."
+$s.Description = "ICOPY — Drop anything. Sync everywhere."
 $s.Save()
 
 # Shortcut Start Menu
@@ -57,10 +57,10 @@ $s2.TargetPath = $targetExe
 $s2.WorkingDirectory = $installDir
 $s2.IconLocation = "$targetExe,0"
 $s2.WindowStyle = 7
-$s2.Description = "ICOPY — Copy ở đây. Dán ở kia."
+$s2.Description = "ICOPY — Drop anything. Sync everywhere."
 $s2.Save()
 
-# Tự khởi động cùng Windows (nếu chọn -AutoStart)
+# Auto-start with Windows (if -AutoStart is passed)
 if ($AutoStart) {
     $startupDir = [Environment]::GetFolderPath("Startup")
     $startupLnk = Join-Path $startupDir "ICOPY.lnk"
@@ -71,19 +71,19 @@ if ($AutoStart) {
     $s3.IconLocation = "$targetExe,0"
     $s3.WindowStyle = 7
     $s3.Save()
-    Write-Host "==> Đã bật tự khởi động cùng Windows." -ForegroundColor Green
+    Write-Host "==> Enabled auto-start with Windows." -ForegroundColor Green
 }
 
-# Mở Firewall nếu đang chạy quyền Administrator
+# Open Windows Firewall if running as Administrator
 $isAdmin = ([Security.Principal.WindowsPrincipal][Security.Principal.WindowsIdentity]::GetCurrent()).IsInRole([Security.Principal.WindowsBuiltInRole]::Administrator)
 if ($isAdmin) {
     netsh advfirewall firewall delete rule name="ICOPY_LAN" 2>$null | Out-Null
     netsh advfirewall firewall add rule name="ICOPY_LAN" dir=in action=allow protocol=TCP localport=43727,43729 | Out-Null
-    Write-Host "==> Đã mở Windows Firewall cổng LAN 43727 & 43729." -ForegroundColor Green
+    Write-Host "==> Opened Windows Firewall LAN ports 43727 & 43729." -ForegroundColor Green
 } else {
-    Write-Host "==> Lưu ý: Khi Windows Firewall hỏi lần đầu mở app, hãy bấm Allow (Private network)." -ForegroundColor Yellow
+    Write-Host "==> Note: When Windows Firewall prompts on first launch, click Allow (Private network)." -ForegroundColor Yellow
 }
 
-Write-Host "==> Đang mở ICOPY..." -ForegroundColor Green
+Write-Host "==> Launching ICOPY..." -ForegroundColor Green
 Start-Process -FilePath $targetExe -WindowStyle Hidden
-Write-Host "Hoàn tất! Bạn có thể mở ICOPY từ Desktop hoặc Start Menu." -ForegroundColor Cyan
+Write-Host "Done! You can launch ICOPY from the Desktop or Start Menu." -ForegroundColor Cyan

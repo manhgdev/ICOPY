@@ -1,0 +1,2 @@
+"NSFaceIDUsageDescription" = "ICOPY sử dụng Face ID để mở khóa an toàn khóa mã hóa đầu cuối (E2EE) lưu trong Keychain thiết bị.";
+"NSLocalNetworkUsageDescription" = "ICOPY tìm kiếm các thiết bị ICOPY khác trong cùng mạng Wi-Fi để đồng bộ clipboard trực tiếp không qua Internet.";

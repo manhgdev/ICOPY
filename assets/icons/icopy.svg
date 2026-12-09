@@ -5,12 +5,9 @@
       <stop offset="55%" stop-color="#0EA5E9"/>
       <stop offset="100%" stop-color="#10B981"/>
     </linearGradient>
-    <filter id="icopy-shadow" x="-15%" y="-15%" width="130%" height="130%">
-      <feDropShadow dx="0" dy="10" stdDeviation="12" flood-color="#0F172A" flood-opacity="0.18"/>
-    </filter>
   </defs>
-  <rect x="24" y="24" width="464" height="464" rx="112" fill="url(#icopy-grad)"/>
-  <g filter="url(#icopy-shadow)" fill="none" stroke="#FFFFFF" stroke-width="40" stroke-linecap="round" stroke-linejoin="round" transform="translate(88, 88) scale(14)">
+  <rect x="16" y="16" width="480" height="480" rx="120" fill="url(#icopy-grad)"/>
+  <g fill="none" stroke="#FFFFFF" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" transform="translate(106, 106) scale(12.5)">
     <path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/>
     <path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/>
   </g>

@@ -1,60 +1,71 @@
 # ICOPY
 
-ICOPY truyền văn bản, URL và ảnh giữa các thiết bị đã ghép nối trong cùng mạng LAN. Lõi xử lý dữ liệu và kết nối viết bằng Rust. Android dùng một lớp Kotlin cho menu Chia sẻ, clipboard và Wear OS.
+English | [Tiếng Việt](README.vi.md)
 
-## Giao diện
+ICOPY syncs text, URLs, images, and Safari Handoff pages between paired devices over your local network (LAN) with mutual TLS (mTLS), plus optional zero-knowledge E2EE Cloud Relay when away from LAN. The core networking and crypto engine is written in Rust, with native apps/bridges for macOS, iOS, Windows, Linux, Android, and Wear OS.
+
+## Screenshots
 
 | Desktop (macOS / Windows / Linux) | Android |
 | :---: | :---: |
 | <img src="assets/screenshots/desktop.png" alt="ICOPY Desktop Web UI" width="600" /> | <img src="assets/screenshots/android.png" alt="ICOPY Android App" width="240" /> |
 
-| Nền tảng | Có trong mã nguồn hiện tại |
+## Platform Support
+
+| Platform | Included in this repository |
 |---|---|
-| macOS (Apple Silicon / Intel) | **Native Continuity Bridge**: đồng bộ clipboard 2 chiều với iPhone/iPad qua Apple Universal Clipboard (`NSPasteboard`, lọc mật khẩu nhạy cảm) + chuyển trang Safari Handoff (`osascript` đọc tab Safari & phát `NSUserActivity` sang iPhone/iPad, **không cần cài app trên iOS/iPadOS**). |
-| Windows 10/11 x64 | Ứng dụng khay đa ngôn ngữ (EN/VI), đồng bộ clipboard với peer ICOPY, mở/gửi trang Safari Handoff, kèm khung Direct Continuity (`src/continuity/`: BLE `0x0C` + OPACK + Rapport `_companion-link._tcp` discovery). |
-| Linux x64 | Đồng bộ clipboard qua arboard trên X11 hoặc phiên Wayland có data-control, hỗ trợ nhận/gửi Safari Handoff và CLI đa ngôn ngữ. |
-| Android | Nhận từ menu Chia sẻ, chọn peer, sao chép văn bản, mở trang Safari Handoff hoặc chia sẻ ảnh đã nhận. Hỗ trợ chuyển ngôn ngữ Anh/Việt trong app. |
-| Wear OS | Xem bản rút gọn và chuyển tiếp nội dung gốc qua ứng dụng điện thoại Android ghép đôi. Hỗ trợ đa ngôn ngữ EN/VI. |
-| iPhone, iPad | Copy–paste 2 chiều & chuyển trang Safari qua **macOS Native Continuity Bridge** (không cần cài app). Luồng Direct Windows ↔ iPhone (không qua Mac) đang có khung BLE `0x0C` / OPACK / Rapport trong `src/continuity/` chờ xác minh khóa Apple IDS trên máy thật. |
-| Apple Watch | Chưa hỗ trợ. Chưa có đường nhận và chuyển tiếp qua ICOPY được xác minh mà không cài ứng dụng. |
+| macOS (Apple Silicon / Intel) | **Native Continuity Bridge**: two-way clipboard sync with iPhone/iPad via Apple Universal Clipboard (`NSPasteboard`, with sensitive/password filtering) + Safari Handoff (`osascript` reads active Safari tab & advertises `NSUserActivity` to iPhone/iPad — **no iOS/iPadOS app required**). |
+| Windows 10/11 x64 | Multi-language tray app (EN/VI), automatic clipboard sync with paired ICOPY peers, send/open Safari Handoff pages, plus Direct Continuity scaffolding (`src/continuity/`: BLE `0x0C` + OPACK + Rapport `_companion-link._tcp` discovery). |
+| Linux x64 | Clipboard sync via `arboard` on X11 or Wayland sessions with `data-control`, Safari Handoff send/receive, and multi-language CLI/Web UI. |
+| Android | Share menu receiver, peer picker, copy text, open Safari Handoff URLs, or share received images. Supports English and Vietnamese in-app. |
+| Wear OS | Compact preview and forwarding of original clipboard content via paired Android phone. Supports English and Vietnamese. |
+| iPhone, iPad | Native SwiftUI app (`apple/ICOPY/`) with LAN discovery & optional E2EE Cloud Sync, plus zero-app copy-paste & Safari Handoff via the **macOS Native Continuity Bridge**. |
+| Apple Watch | Not yet supported. No verified receive/forward path without an installed watchOS app. |
 
-## Ghép nối và sử dụng
+## LAN Architecture & Optimizations
 
-1. Cho hai thiết bị vào cùng mạng LAN. ICOPY nghe TCP 43727 và dùng mDNS để tìm thiết bị.
-2. Trên Windows và Linux, chạy `icopy identity`. Trên Android, mở **Mã ghép nối**. Mỗi thiết bị hiển thị chứng chỉ công khai dưới dạng mã và dấu vân tay SHA-256.
-3. Xác nhận hai chiều. Chạy `icopy pair CODE SHA256` hoặc bấm **Ghép thiết bị** trên Android. Nhập SHA-256 đang hiển thị trên màn hình thiết bị bên kia để xác thực mã. Xem danh sách bằng `icopy peers`. Gỡ quyền bằng `icopy revoke PEER`.
-4. Chạy `icopy listen` trên desktop. Trên Windows cũng có thể mở tệp EXE để vào chế độ chạy khay, sau đó bấm chuột phải vào biểu tượng để mở URL đã nhận. Mở ICOPY trên Android khi dùng để nhận. Nếu Android có đồng hồ Wear OS ghép đôi, cài APK đồng hồ cùng bộ APK với điện thoại, mở ICOPY trên cả hai thiết bị rồi thử chuyển tiếp từ đồng hồ.
+- **3-Layer LAN Discovery**: Combines a live in-memory `PeerRegistry` (TTL cache), UDP Multicast announcements (`224.0.0.168:43727`), mDNS (`_icopy._tcp.local.` + macOS `dns-sd`), and a bounded parallel `/24` subnet info probe fallback (`TCP 43729`) when routers or firewalls block multicast.
+- **Fast-Path mTLS Transport**: Reuses cached TLS `Identity` and `ServerConfig`, prioritizes cached/learned peer IPs with a short connect timeout before running discovery, enables `TCP_NODELAY`, and uses 64 KiB buffered TLS streams.
+- **Parallel Multi-Peer Fan-Out**: Broadcasts clipboard updates to all paired devices concurrently so an offline peer never delays online devices.
 
-Chế độ thủ công dùng `icopy listen --manual`. Lệnh `show` hiện văn bản cho phép chọn và sao chép bằng terminal; `save FILE` lưu ảnh gốc; `copy` ghi clipboard khi backend clipboard khả dụng; `open` mở URL đã nhận; `handoff` mở trang Safari Handoff đã nhận.
+## Pairing & Usage
+
+1. Connect both devices to the same LAN. ICOPY listens on TCP `43727` (mTLS transfer), TCP `43729` (6-digit PIN pairing & info probe), and discovers peers via mDNS + UDP Multicast.
+2. **Quick 6-Digit PIN Pairing** (recommended): Open the Desktop Web UI (`icopy ui`), click **Settings & Devices → Show 6-digit PIN**, and enter the IP + 6-digit PIN on the other device.
+3. **Manual SHA-256 Pairing**: Run `icopy identity` on desktop (or open **Pairing code** on Android) to display your public certificate code and SHA-256 fingerprint. Pair mutually with `icopy pair CODE SHA256`. List peers with `icopy peers` and revoke with `icopy revoke PEER`.
+4. Run `icopy listen` (or `icopy ui` for the desktop window). On Windows, launching the EXE starts in the system tray. Open ICOPY on Android when receiving.
+
+For manual terminal control, run `icopy listen --manual`. Available commands: `show` (display received text), `save FILE` (save received image), `copy` (write to clipboard), `open` (open received URL), `handoff` (open received Safari Handoff page), `quit`.
 
 ### Safari Handoff & macOS Continuity Bridge
 
-- Trên **macOS**: chạy `icopy listen --watch-safari` (hoặc thêm `--auto-open-handoff`) để tự động đồng bộ Universal Clipboard với iPhone/iPad và đẩy tab Safari sang Windows/Linux/Android; khi nhận `handoff` từ Windows, Mac tự phát `NSUserActivity` để iPhone/iPad hiện biểu tượng mở trang ngay trong Safari.
-- Gửi thủ công trang đang mở: `icopy handoff PEER [URL]` (trên macOS tự lấy tab Safari đang mở; trên Windows/Linux lấy link từ clipboard nếu bỏ trống `URL`).
-- Quét thiết bị Apple Continuity trên LAN: `icopy continuity status` và `icopy continuity scan`.
+- On **macOS**: run `icopy listen --watch-safari` (optionally add `--auto-open-handoff`) to sync Universal Clipboard with iPhone/iPad and push active Safari tabs to Windows/Linux/Android. When receiving a `handoff` offer from Windows/Linux/Android, macOS advertises `NSUserActivity` so iPhone/iPad can open the page directly in Safari.
+- Manually send a page: `icopy handoff PEER [URL]` (on macOS automatically reads the active Safari tab; on Windows/Linux reads a URL from the clipboard if `URL` is omitted).
+- Scan Apple Continuity devices on LAN: `icopy continuity status` and `icopy continuity scan`.
 
-### Đa ngôn ngữ (Anh – Việt & thêm ngôn ngữ mới)
+### Internationalization (English default + Vietnamese & custom locales)
 
-- Chuyển ngôn ngữ trên Desktop: `icopy lang vi`, `icopy lang en`, `icopy lang auto`, `icopy lang list`, hoặc truyền cờ `--lang vi` / biến môi trường `ICOPY_LANG=vi`. Trên Windows Tray có menu **Ngôn ngữ / Language**.
-- **Thêm ngôn ngữ mới cực dễ (1 bước)**:
-  1. Copy `locales/en.json` thành `locales/<code>.json` (ví dụ `ja.json`) và dịch các chuỗi.
-  2. Trên Desktop: thả file `<code>.json` vào thư mục `<app_data_dir>/locales/` là dùng được ngay không cần biên dịch lại.
-  3. Trên Android/Wear OS: chạy `python3 scripts/sync-android-locales.py` để tự sinh `res/values-<code>/strings.xml`.
+- English (`en`) is the canonical base language across CLI, Web UI, macOS/iOS, Android, and Wear OS; Vietnamese (`vi`) is bundled as a full translation.
+- Switch language on Desktop: `icopy lang en`, `icopy lang vi`, `icopy lang auto`, `icopy lang list`, or pass `--lang CODE` / `ICOPY_LANG=CODE`.
+- **Add a new language in 1 step**:
+  1. Copy `locales/en.json` to `locales/<code>.json` (e.g., `ja.json`) and translate the strings.
+  2. On Desktop: drop `<code>.json` into `<app_data_dir>/locales/` — loaded automatically without recompiling.
+  3. On Android/Wear OS: run `python3 scripts/sync-android-locales.py` to generate `res/values-<code>/strings.xml`.
 
-## Build và kiểm thử
+## Build & Testing
 
-- **Windows hoặc Linux** dùng `cargo build --locked --release`. Binary ở `target/release/`.
-- **Android và Wear OS** cần JDK 17, Gradle 8.11.1, Android SDK 35, Build Tools 35 và NDK r28c. Cài target Rust `aarch64-linux-android`, `armv7-linux-androideabi`, `x86_64-linux-android`. Đặt `ANDROID_HOME`, rồi chạy `scripts/build-android.sh`. APK thử nghiệm ở `dist/` và dùng cùng khóa debug. Điện thoại và đồng hồ cần hỗ trợ Wear OS Data Layer.
-- **Kiểm thử lõi** dùng `cargo test --locked --all-targets`. Các ca test bao gồm mTLS loopback và thu hồi peer, Unicode tới 3 MiB, ảnh Full HD, chunk sai ID hoặc offset, stream lỗi và bảo vệ clipboard trước ticket cũ.
+- **macOS, Windows, or Linux**: `cargo build --locked --release` (binary at `target/release/`).
+- **Android & Wear OS**: requires JDK 17, Gradle 8.11.1, Android SDK 35, Build Tools 35, and NDK r28c, plus Rust targets `aarch64-linux-android`, `armv7-linux-androideabi`, `x86_64-linux-android`. Set `ANDROID_HOME` and run `scripts/build-android.sh`.
+- **Core test suite**: `cargo test --locked --all-targets`. Tests cover mTLS loopback & immediate revocation cache invalidation, fast-path push, parallel multi-peer fan-out, concurrent PIN/info service, `PeerRegistry` TTL & multicast packet round-trip, 10 MiB Unicode text, Full HD images, corrupt/out-of-order chunks, clipboard ticket race protection, and E2EE cloud sync.
 
-## Trạng thái tích hợp Apple
+## Apple Integration Status
 
-README công khai của iLink chứa hướng dẫn và thông tin bộ cài. Tài liệu Apple mô tả Universal Clipboard trên các thiết bị Apple và Handoff từ Apple Watch sang thiết bị Apple tương thích. Để triển khai luồng Windows cần xác minh đầu cuối việc tạo phiên tin cậy với thiết bị Apple, quảng bá IDS, trao đổi Rapport và hỗ trợ Handoff web trên máy thật. Các APK và bản desktop hiện tại trao đổi qua giao thức ICOPY. Watch Connectivity yêu cầu ứng dụng watchOS và ứng dụng trên iPhone ghép đôi, nên bản này không dùng đường đó.
+Apple documents Universal Clipboard across Apple devices and Handoff from Apple Watch to compatible Apple devices. Direct Windows ↔ iPhone Continuity without a Mac requires end-to-end verification of Apple IDS trust establishment, Rapport session exchange, and web Handoff on physical hardware. The current Android, Wear OS, Apple, and desktop builds exchange data over the ICOPY protocol.
 
-- [Thiết bị hỗ trợ Apple Continuity](https://support.apple.com/en-gb/108046)
-- [Handoff từ Apple Watch](https://support.apple.com/en-sg/guide/watch/apdc40081790/watchos)
+- [System requirements for Continuity on Apple devices](https://support.apple.com/en-gb/108046)
+- [Handoff from Apple Watch](https://support.apple.com/en-sg/guide/watch/apdc40081790/watchos)
 - [Watch Connectivity](https://developer.apple.com/documentation/WatchConnectivity)
 
-## Giấy phép
+## License
 
-Dự án này được phát hành theo giấy phép **GNU Affero General Public License v3.0 (AGPL-3.0-or-later)**. Xem toàn văn tại tệp [LICENSE](LICENSE).
+This project is licensed under the **GNU Affero General Public License v3.0 (AGPL-3.0-or-later)**. See [LICENSE](LICENSE) for the full text.

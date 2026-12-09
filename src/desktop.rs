@@ -1,12 +1,13 @@
 use anyhow::{bail, Context, Result};
 use arboard::{Clipboard, ImageData};
 use icopy::{
-    continuity,
     i18n,
     lan::{desktop_store, Event, Listener, Store},
     protocol::{self, Kind, Offer},
     state::{ClipboardState, Ticket},
 };
+#[cfg(feature = "continuity-experimental")]
+use icopy::continuity;
 use std::{
     borrow::Cow,
     collections::HashMap,
@@ -142,6 +143,50 @@ pub fn run() -> Result<()> {
                 )
             );
         }
+        #[cfg(feature = "cloud")]
+        ["auth"] | ["auth", "status"] => {
+            let acc = icopy::cloud::AccountState::load(store.root_dir())?;
+            println!(
+                "signed_in={} unlocked={} email={} server={} mode={:?} devices={}",
+                acc.is_signed_in(),
+                acc.is_unlocked(),
+                acc.email.as_deref().unwrap_or("-"),
+                acc.server_url,
+                acc.sync_mode,
+                acc.account_devices.len()
+            );
+        }
+        #[cfg(feature = "cloud")]
+        ["auth", "server", url] => {
+            let mut acc = icopy::cloud::AccountState::load(store.root_dir())?;
+            acc.set_server_url(url)?;
+            acc.save(store.root_dir())?;
+            println!("Sync server set to {}", acc.server_url);
+        }
+        #[cfg(feature = "cloud")]
+        ["auth", "sync-devices"] => {
+            let client = icopy::cloud::CloudClient::from_store(&store)?;
+            let report = client.sync_devices(&store)?;
+            println!(
+                "Synced devices: trusted={} revoked={} rejected={}",
+                report.trusted.len(),
+                report.revoked.len(),
+                report.rejected_invalid_mac.len()
+            );
+        }
+        #[cfg(feature = "cloud")]
+        ["auth", "logout"] => {
+            let client = icopy::cloud::CloudClient::from_store(&store)?;
+            client.logout(&store)?;
+            println!("Signed out.");
+        }
+        #[cfg(feature = "cloud")]
+        ["auth", "delete-account"] => {
+            let client = icopy::cloud::CloudClient::from_store(&store)?;
+            client.delete_account(&store)?;
+            println!("Account permanently deleted.");
+        }
+        #[cfg(feature = "continuity-experimental")]
         ["continuity"] | ["continuity", "status"] => {
             let (state, bridge, keystore) = continuity::status(store.root_dir());
             let keystore_str = keystore.to_string_lossy();
@@ -157,6 +202,7 @@ pub fn run() -> Result<()> {
                 )
             );
         }
+        #[cfg(feature = "continuity-experimental")]
         ["continuity", "scan"] => {
             println!("{}", i18n::t("cli.continuity_scanning"));
             let devices = continuity::rapport::discover(Duration::from_secs(3))?;
@@ -181,6 +227,7 @@ pub fn run() -> Result<()> {
                 }
             }
         }
+        #[cfg(feature = "continuity-experimental")]
         ["continuity", "keygen"] => {
             let keys = continuity::ContinuityKeyStore::generate_local(store.root_dir())?;
             let path = continuity::ContinuityKeyStore::path(store.root_dir());
@@ -191,6 +238,7 @@ pub fn run() -> Result<()> {
                 i18n::tf("cli.continuity_keys_saved", &[("path", &path_str), ("id", id)])
             );
         }
+        #[cfg(feature = "continuity-experimental")]
         ["continuity", "import-keys", irk, key] => {
             let keys = continuity::ContinuityKeyStore::import_keys(store.root_dir(), irk, key, None)?;
             let path = continuity::ContinuityKeyStore::path(store.root_dir());
@@ -201,6 +249,7 @@ pub fn run() -> Result<()> {
                 i18n::tf("cli.continuity_keys_saved", &[("path", &path_str), ("id", id)])
             );
         }
+        #[cfg(feature = "continuity-experimental")]
         ["continuity", "import-keys", irk, key, rapport_id] => {
             let keys = continuity::ContinuityKeyStore::import_keys(
                 store.root_dir(),
@@ -216,6 +265,7 @@ pub fn run() -> Result<()> {
                 i18n::tf("cli.continuity_keys_saved", &[("path", &path_str), ("id", id)])
             );
         }
+        #[cfg(feature = "continuity-experimental")]
         ["continuity", "advertise"] | ["continuity", "advertise", _] => {
             let secs: u64 = arguments
                 .get(2)
@@ -297,6 +347,29 @@ pub fn run() -> Result<()> {
                 open_ui: true,
             },
         ),
+        #[cfg(target_os = "macos")]
+        [] => {
+            let addr = SocketAddr::from(([127, 0, 0, 1], 43728));
+            if std::net::TcpStream::connect_timeout(&addr, Duration::from_millis(200)).is_err() {
+                if let Ok(exe) = std::env::current_exe() {
+                    let _ = std::process::Command::new(exe)
+                        .args(["ui", "--no-open"])
+                        .stdin(std::process::Stdio::null())
+                        .stdout(std::process::Stdio::null())
+                        .stderr(std::process::Stdio::null())
+                        .spawn();
+                    for _ in 0..25 {
+                        thread::sleep(Duration::from_millis(120));
+                        if std::net::TcpStream::connect_timeout(&addr, Duration::from_millis(150))
+                            .is_ok()
+                        {
+                            break;
+                        }
+                    }
+                }
+            }
+            crate::web_ui::open_app_window("http://127.0.0.1:43728");
+        }
         _ => println!("{}", i18n::t("cli.usage")),
     }
     Ok(())
@@ -326,7 +399,7 @@ fn resolve_handoff_url(explicit: Option<&str>) -> Result<String> {
             return Ok(valid.to_string());
         }
     }
-    #[cfg(target_os = "macos")]
+    #[cfg(all(target_os = "macos", feature = "continuity-experimental"))]
     {
         if let Ok(Some(url)) = icopy::macos_continuity::active_safari_url() {
             return Ok(url);
@@ -384,11 +457,15 @@ fn apply_clipboard(clipboard: &mut Clipboard, offer: &Offer) -> Result<()> {
                 bytes: Cow::Owned(rgba.into_raw()),
             })?;
         }
+        Kind::Video | Kind::File => {}
     }
     Ok(())
 }
 
-#[cfg(all(not(windows), not(target_os = "macos")))]
+#[cfg(not(any(
+    windows,
+    all(target_os = "macos", feature = "continuity-experimental")
+)))]
 fn equal(first: &Option<Offer>, second: &Option<Offer>) -> bool {
     match (first, second) {
         (Some(first), Some(second)) => first.same_content(second),
@@ -409,9 +486,12 @@ impl Watch {
         let sample = read_clipboard(&mut clipboard).unwrap_or_default();
         #[cfg(windows)]
         let version = windows_sequence();
-        #[cfg(target_os = "macos")]
+        #[cfg(all(target_os = "macos", feature = "continuity-experimental"))]
         let version = icopy::macos_continuity::pasteboard_change_count();
-        #[cfg(all(not(windows), not(target_os = "macos")))]
+        #[cfg(not(any(
+            windows,
+            all(target_os = "macos", feature = "continuity-experimental")
+        )))]
         let version = 0;
         Ok(Self {
             clipboard,
@@ -435,7 +515,7 @@ impl Watch {
             self.sample = sample.unwrap_or_default();
             return Ok(true);
         }
-        #[cfg(target_os = "macos")]
+        #[cfg(all(target_os = "macos", feature = "continuity-experimental"))]
         {
             let before = icopy::macos_continuity::pasteboard_change_count();
             if before == self.version {
@@ -454,7 +534,10 @@ impl Watch {
             self.sample = sample.unwrap_or_default();
             return Ok(true);
         }
-        #[cfg(all(not(windows), not(target_os = "macos")))]
+        #[cfg(not(any(
+            windows,
+            all(target_os = "macos", feature = "continuity-experimental")
+        )))]
         {
             let sample = read_clipboard(&mut self.clipboard)?;
             if equal(&self.sample, &sample) {
@@ -469,7 +552,7 @@ impl Watch {
     #[cfg(not(windows))]
     fn apply(&mut self, offer: &Offer) -> Result<()> {
         apply_clipboard(&mut self.clipboard, offer)?;
-        #[cfg(target_os = "macos")]
+        #[cfg(all(target_os = "macos", feature = "continuity-experimental"))]
         {
             self.version = icopy::macos_continuity::pasteboard_change_count();
         }
@@ -509,17 +592,37 @@ fn run_listener(store: Store, options: ListenOptions) -> Result<()> {
     };
     let listener = Listener::bind(store.clone(), SocketAddr::from(([0, 0, 0, 0], 43727)), true)?;
     let (events, incoming) = mpsc::sync_channel(32);
+    let lan_events = events.clone();
     thread::spawn(move || {
-        if let Err(error) = listener.run(events) {
+        if let Err(error) = listener.run(lan_events) {
             eprintln!("Listener: {error:#}");
         }
     });
+    let localsend_handle = store
+        .fingerprint()
+        .ok()
+        .and_then(|fp| icopy::localsend::spawn_default(fp, events.clone()).ok().flatten());
+    let localsend_active = localsend_handle.is_some();
+    let _localsend_guard = localsend_handle;
+    let web_share_events = events.clone();
+    #[cfg(feature = "cloud")]
+    let relay = icopy::cloud::relay::spawn(store.clone(), events);
+    #[cfg(not(feature = "cloud"))]
+    let _ = events;
     let (outgoing, queue) = mpsc::sync_channel::<Offer>(8);
     let sender_store = store.clone();
+    #[cfg(feature = "cloud")]
+    let sender_relay = relay.clone();
     thread::spawn(move || {
         while let Ok(offer) = queue.recv() {
-            for id in sender_store.peers().unwrap_or_default() {
-                if let Err(error) = sender_store.push(&id, None, &offer) {
+            #[cfg(feature = "cloud")]
+            let results = sender_store
+                .push_all_smart(&offer, Some(&sender_relay))
+                .unwrap_or_default();
+            #[cfg(not(feature = "cloud"))]
+            let results = sender_store.push_all(&offer).unwrap_or_default();
+            for (id, res) in results {
+                if let Err(error) = res {
                     let msg = format!("{error:#}");
                     eprintln!(
                         "{}",
@@ -533,6 +636,11 @@ fn run_listener(store: Store, options: ListenOptions) -> Result<()> {
     let mut tray = crate::tray::Tray::new()?;
     let live = Arc::new(Mutex::new(crate::web_ui::LiveState {
         background_sync: true,
+        quick_save: true,
+        localsend_active,
+        events_tx: Some(web_share_events),
+        #[cfg(feature = "cloud")]
+        relay: Some(relay),
         ..Default::default()
     }));
     let ui_url = if let Some(port) = options.ui_port {
@@ -547,9 +655,9 @@ fn run_listener(store: Store, options: ListenOptions) -> Result<()> {
     };
     #[cfg(not(windows))]
     let _ = &ui_url;
-    #[cfg(target_os = "macos")]
+    #[cfg(all(target_os = "macos", feature = "continuity-experimental"))]
     let handoff_advertiser = icopy::macos_continuity::HandoffAdvertiser::new();
-    #[cfg(target_os = "macos")]
+    #[cfg(all(target_os = "macos", feature = "continuity-experimental"))]
     let mut safari_watcher = options
         .watch_safari
         .then(icopy::macos_continuity::SafariWatcher::new);
@@ -606,7 +714,7 @@ fn run_listener(store: Store, options: ListenOptions) -> Result<()> {
             None => {}
         }
 
-        #[cfg(target_os = "macos")]
+        #[cfg(all(target_os = "macos", feature = "continuity-experimental"))]
         if let Some(watcher) = safari_watcher.as_mut() {
             if let Some(url) = watcher.poll() {
                 if let Ok(offer) = Offer::handoff(&url) {
@@ -629,14 +737,18 @@ fn run_listener(store: Store, options: ListenOptions) -> Result<()> {
             }
         }
         let version = watch.as_ref().map_or(0, |clipboard| clipboard.version);
-        tickets.retain(|_, (_, start)| start.elapsed() < Duration::from_secs(60));
+        tickets.retain(|_, (_, start)| start.elapsed() < Duration::from_secs(3600));
         match incoming.recv_timeout(Duration::from_millis(100)) {
-            Ok(Event::Begin(metadata)) if readable_version || metadata.kind == Kind::Handoff => {
-                let ticket_version = if metadata.kind == Kind::Handoff {
-                    0
-                } else {
-                    version
-                };
+            Ok(Event::Begin(metadata))
+                if readable_version
+                    || matches!(metadata.kind, Kind::Handoff | Kind::Video | Kind::File) =>
+            {
+                let ticket_version =
+                    if matches!(metadata.kind, Kind::Handoff | Kind::Video | Kind::File) {
+                        0
+                    } else {
+                        version
+                    };
                 if let Some(ticket) = state.begin(metadata.id, ticket_version) {
                     tickets.insert(metadata.id, (ticket, Instant::now()));
                 }
@@ -644,6 +756,16 @@ fn run_listener(store: Store, options: ListenOptions) -> Result<()> {
             Ok(Event::Begin(_)) => {}
             Ok(Event::Ready { offer, complete }) => {
                 let mut accepted = false;
+                if matches!(offer.metadata().kind, Kind::Video | Kind::File) {
+                    if let Some((ticket, _)) = tickets.remove(&offer.metadata().id) {
+                        if let Ok(true) = state.commit(ticket, 0, &offer, |_| Ok(())) {
+                            live.lock().unwrap().record(&offer, "in");
+                            accepted = true;
+                        }
+                    }
+                    let _ = complete.send(accepted);
+                    continue;
+                }
                 if offer.metadata().kind == Kind::Handoff {
                     if let Some((ticket, _)) = tickets.remove(&offer.metadata().id) {
                         if let Ok(true) = state.commit(ticket, 0, &offer, |_| Ok(())) {
@@ -652,7 +774,7 @@ fn run_listener(store: Store, options: ListenOptions) -> Result<()> {
                                 live.lock().unwrap().record(&offer, "in");
                                 #[cfg(windows)]
                                 tray.notify(&i18n::t("tray.handoff_title"), url);
-                                #[cfg(target_os = "macos")]
+                                #[cfg(all(target_os = "macos", feature = "continuity-experimental"))]
                                 {
                                     if handoff_advertiser.advertise(url).is_ok() {
                                         println!(
