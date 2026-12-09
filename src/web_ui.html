@@ -155,12 +155,29 @@
     .chips { margin: 10px 0 8px; }
     .footer { padding-top: 8px; }
   }
-  /* Small Phone: < 420px */
-  @media (max-width: 420px) {
-    body { padding: 10px; }
-    .shell { border-radius: 20px; padding: 16px 14px; }
-    .hero h1 { font-size: 22px; }
-    .box-actions { flex-direction: column; }
+  /* Small Phone / Narrow Mobile: <= 480px */
+  @media (max-width: 480px) {
+    body { padding: 0; }
+    .shell { border-radius: 0; padding: 12px 12px 18px; }
+    .topbar { gap: 8px; margin-bottom: 12px; }
+    .brand { gap: 8px; font-size: 18px; }
+    .logo { width: 38px; height: 38px; border-radius: 11px; }
+    .logo svg { width: 22px; height: 22px; }
+    .topbar-right { gap: 6px; min-width: 0; }
+    .acct-chip { height: 32px; padding: 0 9px; font-size: 11.5px; white-space: nowrap; }
+    .acct-avatar { width: 18px; height: 18px; font-size: 10px; }
+    .lang-switch { padding: 2px; }
+    .lang-switch button { padding: 4px 8px; font-size: 11px; }
+    .hero { margin-bottom: 12px; }
+    .hero h1 { font-size: clamp(16.5px, 4.6vw, 20px); letter-spacing: -0.4px; white-space: nowrap; }
+    .hero .devices { font-size: 11px; line-height: 1.35; }
+    .status-pill { font-size: 12px; padding: 7px 12px; margin-bottom: 12px; }
+    .box { padding: 13px 14px; border-radius: 16px; }
+    .box-actions { flex-wrap: wrap; gap: 8px; }
+    .box-actions .btn { flex: 1 1 calc(50% - 4px); min-width: 110px; padding: 9px 10px; font-size: 12.5px; }
+    .chips { flex-wrap: wrap; gap: 6px; }
+    .hide-xs { display: none; }
+    .footer { flex-wrap: wrap; gap: 8px; font-size: 12px; padding-bottom: 8px; }
   }
   .topbar {
     display: flex;
@@ -2349,6 +2366,12 @@ function applyTexts() {
   setById('webShareModalDesc', 'ui.web_share_desc');
   setById('webShareCopyLbl', 'ui.web_share_copy');
   if (WS_TOK) {
+    const stEl = document.getElementById('statusText');
+    if (stEl) {
+      stEl.textContent = isVi()
+        ? 'Chia sẻ Web qua LAN · Tự động cập nhật 2 chiều'
+        : 'Web Share over LAN · Live 2-way auto-sync';
+    }
     const pLbl = document.getElementById('wsPasteBtnLbl');
     if (pLbl) pLbl.textContent = isVi() ? 'Dán' : 'Paste';
     const sLbl = document.getElementById('wsSendBtnLbl');
@@ -2676,20 +2699,23 @@ async function loadState() {
     state = await api('/api/state');
     applyTexts();
 
-    // Language pills
+    // Single-pill language toggle (cycles available languages cleanly on both Desktop & Mobile)
     const sw = document.getElementById('langSwitch');
     sw.innerHTML = '';
-    state.lang.available.forEach(l => {
-      const btn = document.createElement('button');
-      btn.style.cssText = 'display:inline-flex;align-items:center;gap:4px';
-      btn.innerHTML = `<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg><span>${l.code.toUpperCase()}</span>`;
-      if (l.code === state.lang.code) btn.className = 'active';
-      btn.onclick = async () => {
-        await api('/api/lang', { code: l.code });
-        await loadState();
-      };
-      sw.appendChild(btn);
-    });
+    const avail = state?.lang?.available || [{ code: 'en' }, { code: 'vi' }];
+    const curCode = String(state?.lang?.code || 'en').toLowerCase();
+    const curIdx = Math.max(0, avail.findIndex(l => l.code === curCode));
+    const nextLang = avail[(curIdx + 1) % avail.length] || avail[0];
+    const lBtn = document.createElement('button');
+    lBtn.className = 'active';
+    lBtn.style.cssText = 'display:inline-flex;align-items:center;gap:5px';
+    lBtn.title = isVi() ? 'Chuyển sang English' : 'Switch to Tiếng Việt';
+    lBtn.innerHTML = `<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg><span>${curCode.toUpperCase()}</span>`;
+    lBtn.onclick = async () => {
+      await api('/api/lang', { code: nextLang.code });
+      await loadState();
+    };
+    sw.appendChild(lBtn);
 
     // Handoff preview
     const hVal = document.getElementById('handoffValue');
@@ -2740,7 +2766,18 @@ async function loadState() {
       delete cVid.dataset.vid;
     }
     if (state.live.latest_clipboard_preview) {
-      cVal.textContent = state.live.latest_clipboard_preview;
+      const lp = state.live.latest_clipboard_preview;
+      if (/^https?:\/\/\S+$/i.test(lp.trim())) {
+        cVal.innerHTML = '';
+        const a = document.createElement('a');
+        a.href = lp.trim();
+        a.target = '_blank';
+        a.rel = 'noopener';
+        a.textContent = lp.trim();
+        cVal.appendChild(a);
+      } else {
+        cVal.textContent = lp;
+      }
       cVal.classList.remove('empty');
     } else {
       cVal.textContent = tr('no_clip');
@@ -2802,13 +2839,57 @@ async function loadState() {
         meta.className = 'hist-meta';
         const d = item.timestamp ? new Date(item.timestamp * 1000) : null;
         const hhmm = d ? d.toTimeString().slice(0, 5) : '';
-        meta.textContent = `${item.direction === 'in' ? tr('dir_in') : tr('dir_out')} · ${item.kind.toUpperCase()}${hhmm ? ' · ' + hhmm : ''}`;
+        const kindLower = (item.kind || 'text').toLowerCase();
+        const isUrlItem = kindLower === 'url' || /^https?:\/\/\S+$/i.test((item.full_text || item.preview || '').trim());
+        const effectiveKind = isUrlItem ? 'url' : kindLower;
+        const kindSpan = document.createElement('span');
+        kindSpan.className = `hist-kind ${effectiveKind}`;
+        kindSpan.textContent = effectiveKind.toUpperCase();
+        const dirSpan = document.createElement('span');
+        dirSpan.textContent = item.direction === 'in' ? tr('dir_in') : tr('dir_out');
+        meta.appendChild(dirSpan);
+        meta.appendChild(kindSpan);
+        if (hhmm) {
+          const tSpan = document.createElement('span');
+          tSpan.textContent = '· ' + hhmm;
+          meta.appendChild(tSpan);
+        }
         body.appendChild(meta);
         const txt = document.createElement('div');
         txt.className = 'hist-text';
-        txt.textContent = item.preview;
+        if (isUrlItem) {
+          const href = (item.full_text || item.preview || '').trim();
+          const linkEl = document.createElement('a');
+          linkEl.className = 'hist-link';
+          linkEl.href = href;
+          linkEl.target = '_blank';
+          linkEl.rel = 'noopener';
+          linkEl.textContent = item.preview;
+          txt.appendChild(linkEl);
+        } else {
+          txt.textContent = item.preview;
+        }
         body.appendChild(txt);
         row.appendChild(body);
+        if (isUrlItem) {
+          const openLinkBtn = document.createElement('a');
+          openLinkBtn.className = 'hist-btn';
+          openLinkBtn.href = (item.full_text || item.preview || '').trim();
+          openLinkBtn.target = '_blank';
+          openLinkBtn.rel = 'noopener';
+          openLinkBtn.title = isVi() ? 'Mở liên kết' : 'Open link';
+          openLinkBtn.innerHTML = `<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>`;
+          row.appendChild(openLinkBtn);
+        }
+        if (WS_TOK && (kindLower === 'image' || kindLower === 'video' || kindLower === 'file')) {
+          const dlBtn = document.createElement('a');
+          dlBtn.className = 'hist-btn';
+          dlBtn.href = mediaUrl(item.id, true);
+          dlBtn.download = item.full_text || item.preview || 'icopy';
+          dlBtn.title = isVi() ? 'Tải xuống' : 'Download';
+          dlBtn.innerHTML = `<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>`;
+          row.appendChild(dlBtn);
+        }
         const viewBtn = document.createElement('button');
         viewBtn.className = 'hist-btn hist-view';
         viewBtn.title = tr('view_btn');
@@ -4198,7 +4279,9 @@ function renderAccountUi(st) {
   } else {
     chip.classList.add('synced');
     const initial = (acc.email || 'U').trim().charAt(0).toUpperCase();
-    const relay = acc.relay_status === 'connected' ? 'Cloud E2EE' : i18nStr('auth.cloud_connecting');
+    const relay = acc.relay_status === 'connected'
+      ? 'Cloud<span class="hide-xs"> E2EE</span>'
+      : i18nStr('auth.cloud_connecting');
     chipText.innerHTML = `<span class="acct-avatar">${initial}</span> ${relay}`;
   }
 

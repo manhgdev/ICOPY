@@ -551,7 +551,18 @@ fn handle_client(
                     Offer::new(tk, body)
                 }
                 _ => {
-                    if let Some(vm) = protocol::video_mime(&body) {
+                    if let Some(vm) = protocol::video_mime(&body).or_else(|| {
+                        let lower = name.to_ascii_lowercase();
+                        if lower.ends_with(".mp4") || lower.ends_with(".m4v") {
+                            Some("video/mp4")
+                        } else if lower.ends_with(".mov") {
+                            Some("video/quicktime")
+                        } else if lower.ends_with(".webm") {
+                            Some("video/webm")
+                        } else {
+                            None
+                        }
+                    }) {
                         feed_entry = Some(FeedEntry {
                             id: String::new(),
                             direction: "out",
