@@ -1,0 +1,454 @@
+name: Build & Publish Release
+
+on:
+  push:
+    tags:
+      - "v*"
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: "Release tag to publish (e.g. v0.1.0; defaults to current ref)"
+        required: false
+        type: string
+
+permissions:
+  contents: write
+
+concurrency:
+  group: release-${{ github.ref }}
+  cancel-in-progress: false
+
+env:
+  CARGO_TERM_COLOR: always
+  # Optional: configure ICOPY_SYNC_SERVER in Repository Variables or Secrets
+  # to compile Cloud E2EE Sync into release builds. Leave unset for pure LAN builds.
+  ICOPY_SYNC_SERVER: ${{ vars.ICOPY_SYNC_SERVER || secrets.ICOPY_SYNC_SERVER || '' }}
+
+jobs:
+  verify:
+    name: Verify Core & Store Profiles
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Rust toolchain
+        uses: dtolnay/rust-toolchain@stable
+
+      - name: Rust cache
+        uses: Swatinem/rust-cache@v2
+
+      - name: Run core test suite
+        run: cargo test --locked --all-targets
+
+      - name: Run store (LAN-only) test suite
+        run: cargo test --locked --no-default-features --features store --all-targets
+
+      - name: Run store-cloud test suite
+        run: cargo test --locked --no-default-features --features store-cloud --test cloud_sync
+
+      - name: Verify i18n locale parity
+        run: cargo test --locked --test transfer i18n_locales_complete_and_extensible
+
+  build-macos:
+    name: macOS Universal (.app / .dmg / .zip)
+    runs-on: macos-14
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Rust toolchain (arm64 + x86_64)
+        uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: aarch64-apple-darwin,x86_64-apple-darwin
+
+      - name: Rust cache
+        uses: Swatinem/rust-cache@v2
+
+      - name: Resolve version
+        id: ver
+        run: |
+          RAW_TAG="${{ inputs.tag || github.ref_name }}"
+          VER="${RAW_TAG#v}"
+          if [[ ! "$VER" =~ ^[0-9]+\.[0-9]+(\.[0-9]+)?$ ]]; then
+            VER="0.1.0"
+          fi
+          echo "version=$VER" >> "$GITHUB_OUTPUT"
+
+      - name: Build universal Rust daemon
+        run: |
+          FEATURES_ARGS=()
+          if [[ -n "${ICOPY_SYNC_SERVER:-}" ]]; then
+            echo "==> ICOPY_SYNC_SERVER detected -> enabling cloud feature"
+            FEATURES_ARGS=(--features cloud)
+          fi
+          cargo build --locked --release --bin icopy --target aarch64-apple-darwin ${FEATURES_ARGS[@]+"${FEATURES_ARGS[@]}"}
+          cargo build --locked --release --bin icopy --target x86_64-apple-darwin ${FEATURES_ARGS[@]+"${FEATURES_ARGS[@]}"}
+          mkdir -p target/release
+          lipo -create \
+            target/aarch64-apple-darwin/release/icopy \
+            target/x86_64-apple-darwin/release/icopy \
+            -output target/release/icopy
+
+      - name: Build universal Swift app shell & package ICOPY.app
+        env:
+          APP_VERSION: ${{ steps.ver.outputs.version }}
+        run: |
+          swiftc -O -target arm64-apple-macos13.0 \
+            apple/macos-desktop/main.swift apple/ICOPY/AwdlP2PBridge.swift \
+            -framework Cocoa -framework WebKit -framework Network \
+            -o target/release/ICOPY-shell-arm64
+          swiftc -O -target x86_64-apple-macos13.0 \
+            apple/macos-desktop/main.swift apple/ICOPY/AwdlP2PBridge.swift \
+            -framework Cocoa -framework WebKit -framework Network \
+            -o target/release/ICOPY-shell-x86_64
+          lipo -create \
+            target/release/ICOPY-shell-arm64 \
+            target/release/ICOPY-shell-x86_64 \
+            -output target/release/ICOPY-shell
+
+          APP="dist/ICOPY.app"
+          rm -rf "$APP"
+          mkdir -p "$APP/Contents/MacOS" "$APP/Contents/Resources"
+          cp target/release/ICOPY-shell "$APP/Contents/MacOS/ICOPY"
+          cp target/release/icopy "$APP/Contents/MacOS/icopy-daemon"
+          chmod +x "$APP/Contents/MacOS/ICOPY" "$APP/Contents/MacOS/icopy-daemon"
+          if [[ -f assets/icons/icopy.icns ]]; then
+            cp assets/icons/icopy.icns "$APP/Contents/Resources/icopy.icns"
+          fi
+
+          cat > "$APP/Contents/Info.plist" <<PLIST
+          <?xml version="1.0" encoding="UTF-8"?>
+          <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+          <plist version="1.0">
+          <dict>
+            <key>CFBundleDevelopmentRegion</key>
+            <string>en</string>
+            <key>CFBundleDisplayName</key>
+            <string>ICOPY</string>
+            <key>CFBundleExecutable</key>
+            <string>ICOPY</string>
+            <key>CFBundleIconFile</key>
+            <string>icopy</string>
+            <key>CFBundleIdentifier</key>
+            <string>local.icopy.desktop</string>
+            <key>CFBundleInfoDictionaryVersion</key>
+            <string>6.0</string>
+            <key>CFBundleName</key>
+            <string>ICOPY</string>
+            <key>CFBundlePackageType</key>
+            <string>APPL</string>
+            <key>CFBundleShortVersionString</key>
+            <string>${APP_VERSION}</string>
+            <key>CFBundleVersion</key>
+            <string>${GITHUB_RUN_NUMBER}</string>
+            <key>LSMinimumSystemVersion</key>
+            <string>13.0</string>
+            <key>NSHighResolutionCapable</key>
+            <true/>
+            <key>NSAppTransportSecurity</key>
+            <dict>
+              <key>NSAllowsLocalNetworking</key>
+              <true/>
+            </dict>
+            <key>NSLocalNetworkUsageDescription</key>
+            <string>ICOPY requires Local Network access to discover nearby devices and sync clipboards, images, and Safari Handoff across Mac, iPhone, iPad, Windows, Linux, and Android on the same Wi-Fi.</string>
+            <key>NSBonjourServices</key>
+            <array>
+              <string>_icopy._tcp</string>
+              <string>_companion-link._tcp</string>
+              <string>_apple-mobdev2._tcp</string>
+              <string>_remotepairing._tcp</string>
+              <string>_airplay._tcp</string>
+            </array>
+          </dict>
+          </plist>
+          PLIST
+
+          codesign --force --deep --sign - --identifier "local.icopy.desktop" "$APP"
+          codesign --verify --deep --strict "$APP"
+
+          mkdir -p release-out
+          ditto -c -k --sequesterRsrc --keepParent "$APP" release-out/ICOPY-macos-universal.zip
+          hdiutil create -volname "ICOPY" -srcfolder "$APP" -ov -format UDZO release-out/ICOPY-macos-universal.dmg
+
+      - name: Upload macOS artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: release-macos
+          path: release-out/*
+          if-no-files-found: error
+
+  build-ios:
+    name: iOS Unsigned (.ipa)
+    runs-on: macos-14
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Rust toolchain (iOS arm64)
+        uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: aarch64-apple-ios
+
+      - name: Rust cache
+        uses: Swatinem/rust-cache@v2
+
+      - name: Resolve version
+        id: ver
+        run: |
+          RAW_TAG="${{ inputs.tag || github.ref_name }}"
+          VER="${RAW_TAG#v}"
+          if [[ ! "$VER" =~ ^[0-9]+\.[0-9]+(\.[0-9]+)?$ ]]; then
+            VER="0.1.0"
+          fi
+          echo "version=$VER" >> "$GITHUB_OUTPUT"
+
+      - name: Build Rust staticlib for iOS
+        run: |
+          STORE_FEATURE="store"
+          if [[ -n "${ICOPY_SYNC_SERVER:-}" ]]; then
+            STORE_FEATURE="store-cloud"
+          fi
+          cargo build --locked --release --lib --target aarch64-apple-ios \
+            --no-default-features --features "$STORE_FEATURE"
+
+      - name: Build unsigned iOS IPA
+        env:
+          APP_VERSION: ${{ steps.ver.outputs.version }}
+        run: |
+          xcodebuild \
+            -project apple/ICOPY.xcodeproj \
+            -target ICOPY \
+            -configuration Release \
+            -sdk iphoneos \
+            -derivedDataPath apple/build-ci \
+            MARKETING_VERSION="$APP_VERSION" \
+            CURRENT_PROJECT_VERSION="${GITHUB_RUN_NUMBER}" \
+            CODE_SIGNING_ALLOWED=NO \
+            CODE_SIGNING_REQUIRED=NO \
+            CODE_SIGN_IDENTITY="" \
+            build
+
+          mkdir -p release-out apple/ipa-stage/Payload
+          cp -R apple/build-ci/Build/Products/Release-iphoneos/ICOPY.app apple/ipa-stage/Payload/
+          (cd apple/ipa-stage && zip -r ../../release-out/ICOPY-iOS-unsigned.ipa Payload)
+
+      - name: Upload iOS artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: release-ios
+          path: release-out/ICOPY-iOS-unsigned.ipa
+          if-no-files-found: error
+
+  build-windows:
+    name: Windows x64 (.exe / .zip)
+    runs-on: windows-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup MSVC developer environment (for rc.exe icon embedding)
+        uses: ilammy/msvc-dev-cmd@v1
+
+      - name: Setup Rust toolchain
+        uses: dtolnay/rust-toolchain@stable
+
+      - name: Rust cache
+        uses: Swatinem/rust-cache@v2
+
+      - name: Build Windows release binary
+        shell: pwsh
+        run: |
+          $argsList = @("build", "--locked", "--release", "--bin", "icopy")
+          if ($env:ICOPY_SYNC_SERVER) {
+            Write-Host "==> ICOPY_SYNC_SERVER detected -> enabling cloud feature"
+            $argsList += @("--features", "cloud")
+          }
+          & cargo @argsList
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+
+          New-Item -ItemType Directory -Force -Path release-out, win-stage | Out-Null
+          Copy-Item target\release\icopy.exe release-out\ICOPY-windows-x64.exe
+          Copy-Item target\release\icopy.exe win-stage\ICOPY-windows-x64.exe
+          Copy-Item scripts\install-windows.ps1 win-stage\install-windows.ps1
+          Copy-Item LICENSE win-stage\LICENSE
+          Compress-Archive -Path win-stage\* -DestinationPath release-out\ICOPY-windows-x64.zip -Force
+
+      - name: Upload Windows artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: release-windows
+          path: release-out/*
+          if-no-files-found: error
+
+  build-linux:
+    name: Linux x64 (.tar.gz)
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Rust toolchain
+        uses: dtolnay/rust-toolchain@stable
+
+      - name: Rust cache
+        uses: Swatinem/rust-cache@v2
+
+      - name: Build Linux release binary
+        run: |
+          FEATURES_ARGS=()
+          if [[ -n "${ICOPY_SYNC_SERVER:-}" ]]; then
+            echo "==> ICOPY_SYNC_SERVER detected -> enabling cloud feature"
+            FEATURES_ARGS=(--features cloud)
+          fi
+          cargo build --locked --release --bin icopy ${FEATURES_ARGS[@]+"${FEATURES_ARGS[@]}"}
+
+          mkdir -p release-out linux-stage
+          cp target/release/icopy linux-stage/icopy
+          cp LICENSE README.md linux-stage/
+          chmod +x linux-stage/icopy
+          tar -czf release-out/icopy-linux-x64.tar.gz -C linux-stage .
+
+      - name: Upload Linux artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: release-linux
+          path: release-out/icopy-linux-x64.tar.gz
+          if-no-files-found: error
+
+  build-android:
+    name: Android & Wear OS (.apk / .aab)
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup JDK 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - name: Setup Gradle 8.11.1
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: "8.11.1"
+
+      - name: Setup Rust toolchain (Android ABIs)
+        uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: aarch64-linux-android,armv7-linux-androideabi,x86_64-linux-android
+
+      - name: Rust cache
+        uses: Swatinem/rust-cache@v2
+
+      - name: Install Android SDK 35 & NDK 28.2.13676358
+        run: |
+          yes | "${ANDROID_HOME}/cmdline-tools/latest/bin/sdkmanager" --licenses >/dev/null || true
+          "${ANDROID_HOME}/cmdline-tools/latest/bin/sdkmanager" \
+            "platforms;android-35" \
+            "build-tools;35.0.0" \
+            "ndk;28.2.13676358"
+
+      - name: Resolve version
+        id: ver
+        run: |
+          RAW_TAG="${{ inputs.tag || github.ref_name }}"
+          VER="${RAW_TAG#v}"
+          if [[ ! "$VER" =~ ^[0-9]+\.[0-9]+(\.[0-9]+)?$ ]]; then
+            VER="0.1.0"
+          fi
+          echo "version=$VER" >> "$GITHUB_OUTPUT"
+
+      - name: Build Android & Wear OS packages
+        env:
+          APP_VERSION: ${{ steps.ver.outputs.version }}
+          ICOPY_KEYSTORE_BASE64: ${{ secrets.ICOPY_KEYSTORE_BASE64 || '' }}
+          ICOPY_KEYSTORE_PASSWORD: ${{ secrets.ICOPY_KEYSTORE_PASSWORD || '' }}
+          ICOPY_KEY_ALIAS: ${{ secrets.ICOPY_KEY_ALIAS || '' }}
+          ICOPY_KEY_PASSWORD: ${{ secrets.ICOPY_KEY_PASSWORD || '' }}
+        run: |
+          export ANDROID_NDK_HOME="${ANDROID_HOME}/ndk/28.2.13676358"
+          mkdir -p release-out
+          if [[ -n "$ICOPY_KEYSTORE_BASE64" ]]; then
+            echo "==> Release keystore configured -> building signed release APKs & Play Store AABs"
+            printf '%s' "$ICOPY_KEYSTORE_BASE64" | base64 -d > "$RUNNER_TEMP/icopy-release.jks"
+            export ICOPY_KEYSTORE_PATH="$RUNNER_TEMP/icopy-release.jks"
+
+            ./scripts/build-android.sh --store
+            gradle -p android :phone:bundleRelease :watch:bundleRelease :phone:assembleRelease :watch:assembleRelease --no-daemon \
+              "-PICOPY_APP_ID=${ICOPY_APP_ID:-app.icopy.client}" \
+              "-PICOPY_VERSION_NAME=$APP_VERSION" \
+              "-PICOPY_VERSION_CODE=${GITHUB_RUN_NUMBER}" \
+              "-PICOPY_WEAR_VERSION_CODE=$((10000 + GITHUB_RUN_NUMBER))"
+
+            cp android/phone/build/outputs/apk/release/phone-release.apk release-out/icopy-android-release.apk
+            cp android/watch/build/outputs/apk/release/watch-release.apk release-out/icopy-wear-os-release.apk
+            cp android/phone/build/outputs/bundle/release/phone-release.aab release-out/icopy-android-release.aab
+            cp android/watch/build/outputs/bundle/release/watch-release.aab release-out/icopy-wear-os-release.aab
+          else
+            echo "==> No release keystore secret -> building sideload-ready debug-signed APKs"
+            ./scripts/build-android.sh
+            cp dist/icopy-android-debug.apk release-out/icopy-android-debug.apk
+            cp dist/icopy-wear-os-debug.apk release-out/icopy-wear-os-debug.apk
+          fi
+
+      - name: Upload Android artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: release-android
+          path: release-out/*
+          if-no-files-found: error
+
+  publish:
+    name: Publish GitHub Release
+    needs:
+      - verify
+      - build-macos
+      - build-ios
+      - build-windows
+      - build-linux
+      - build-android
+    runs-on: ubuntu-latest
+    steps:
+      - name: Download all release artifacts
+        uses: actions/download-artifact@v4
+        with:
+          path: release-assets
+          merge-multiple: true
+
+      - name: Generate SHA256SUMS.txt
+        run: |
+          cd release-assets
+          sha256sum * > SHA256SUMS.txt
+          cat SHA256SUMS.txt
+
+      - name: Create or update GitHub Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RELEASE_TAG: ${{ inputs.tag || github.ref_name }}
+        run: |
+          if [[ ! "$RELEASE_TAG" =~ ^v ]]; then
+            echo "Skipping GitHub Release creation because ref '$RELEASE_TAG' is not a v* tag."
+            echo "Artifacts remain available on the workflow run."
+            exit 0
+          fi
+
+          PRERELEASE_FLAG=()
+          if [[ "$RELEASE_TAG" == *-* ]]; then
+            PRERELEASE_FLAG=(--prerelease)
+          fi
+
+          if gh release view "$RELEASE_TAG" --repo "${{ github.repository }}" >/dev/null 2>&1; then
+            echo "==> Updating existing release $RELEASE_TAG"
+            gh release upload "$RELEASE_TAG" release-assets/* --clobber --repo "${{ github.repository }}"
+          else
+            echo "==> Creating new release $RELEASE_TAG"
+            gh release create "$RELEASE_TAG" release-assets/* \
+              --repo "${{ github.repository }}" \
+              --target "${{ github.sha }}" \
+              --title "ICOPY $RELEASE_TAG" \
+              --generate-notes \
+              "${PRERELEASE_FLAG[@]}"
+          fi
