@@ -222,7 +222,7 @@ jobs:
             -target ICOPY \
             -configuration Release \
             -sdk iphoneos \
-            -derivedDataPath apple/build-ci \
+            CONFIGURATION_BUILD_DIR="$PWD/apple/build-ci" \
             MARKETING_VERSION="$APP_VERSION" \
             CURRENT_PROJECT_VERSION="${GITHUB_RUN_NUMBER}" \
             CODE_SIGNING_ALLOWED=NO \
@@ -231,7 +231,7 @@ jobs:
             build
 
           mkdir -p release-out apple/ipa-stage/Payload
-          cp -R apple/build-ci/Build/Products/Release-iphoneos/ICOPY.app apple/ipa-stage/Payload/
+          cp -R apple/build-ci/ICOPY.app apple/ipa-stage/Payload/
           (cd apple/ipa-stage && zip -r ../../release-out/ICOPY-iOS-unsigned.ipa Payload)
 
       - name: Upload iOS artifact

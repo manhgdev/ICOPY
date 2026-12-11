@@ -100,8 +100,12 @@ fn relay_chunk_aead_round_trip_and_aad_tamper_rejection() {
     assert!(decrypt_chunk(&subkeys.relay_key, &offer_id, sender, 0, 2, &tampered).is_err());
 }
 
+static RUNTIME_AMK_TEST_LOCK: std::sync::Mutex<()> = std::sync::Mutex::new(());
+
 #[test]
 fn account_state_persistence_and_pkce() {
+    let _guard = RUNTIME_AMK_TEST_LOCK.lock().unwrap_or_else(|e| e.into_inner());
+    icopy::cloud::account::clear_runtime_amk();
     let dir = std::env::temp_dir().join(format!("icopy-acc-{}", Uuid::new_v4()));
     std::fs::create_dir_all(&dir).unwrap();
 
@@ -137,6 +141,8 @@ fn account_state_persistence_and_pkce() {
 
 #[test]
 fn biometric_mode_never_writes_plaintext_amk_to_disk() {
+    let _guard = RUNTIME_AMK_TEST_LOCK.lock().unwrap_or_else(|e| e.into_inner());
+    icopy::cloud::account::clear_runtime_amk();
     let dir = std::env::temp_dir().join(format!("icopy-bio-{}", Uuid::new_v4()));
     std::fs::create_dir_all(&dir).unwrap();
 
